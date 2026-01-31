@@ -1,0 +1,86 @@
+.ShareView {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: var(--zIndex-layerUI);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ShareView__badge {
+  align-self: flex-start;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.ShareView__panel {
+  width: min(320px, 90vw);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  max-height: 60vh;
+}
+
+.ShareView__panel__header {
+  font-weight: 600;
+  padding: 0.75rem 0.9rem 0.35rem;
+  font-size: 0.9rem;
+}
+
+.ShareView__panel__list {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem 0.9rem;
+  overflow: auto;
+}
+
+.ShareView__panel__item {
+  border: 1px solid transparent;
+  background: rgba(148, 163, 184, 0.12);
+  color: inherit;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ShareView__panel__item:hover {
+  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.ShareView__panel__item--active {
+  border-color: rgba(59, 130, 246, 0.65);
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.ShareView__panel__title {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.ShareView__panel__empty {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  padding: 0.35rem 0.2rem;
+}
+
+@media (max-width: 720px) {
+  .ShareView {
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+}

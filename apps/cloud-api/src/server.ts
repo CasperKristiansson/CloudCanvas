@@ -534,6 +534,70 @@ const createRoutes = (deps: Dependencies): Route[] => [
     },
   },
   {
+    method: "GET",
+    path: "/share/:id/drawings/:drawingId",
+    auth: "none",
+    handler: async ({ params, requestId }) => {
+      const share = await deps.sharesRepo.get(params.id);
+      if (share.expiresAt && new Date(share.expiresAt) < new Date()) {
+        throw new ApiError(410, "share_expired", "Share link has expired");
+      }
+      const drawing = await deps.drawingsRepo.get(
+        share.userId,
+        params.drawingId,
+      );
+      if (share.targetType === "drawing" && drawing.id !== share.targetId) {
+        throw notFound("Shared drawing not found");
+      }
+      if (share.targetType === "folder" && drawing.folderId !== share.targetId) {
+        throw notFound("Shared drawing not found");
+      }
+      if (share.targetType === "project" && drawing.projectId !== share.targetId) {
+        throw notFound("Shared drawing not found");
+      }
+      const contentString = await deps.s3Store.getDrawingJson(drawing.s3Key);
+      let content: unknown = contentString;
+      try {
+        content = JSON.parse(contentString);
+      } catch {
+        content = contentString;
+      }
+      return ok({ share, drawing, content }, requestId);
+    },
+  },
+  {
+    method: "GET",
+    path: "/share/:id/assets/:assetId",
+    auth: "none",
+    handler: async ({ params, requestId }) => {
+      const share = await deps.sharesRepo.get(params.id);
+      if (share.expiresAt && new Date(share.expiresAt) < new Date()) {
+        throw new ApiError(410, "share_expired", "Share link has expired");
+      }
+      const asset = await deps.assetsRepo.get(share.userId, params.assetId);
+      const drawingId = asset.drawingId ?? null;
+      if (!drawingId) {
+        throw notFound("Shared asset not found");
+      }
+      if (share.targetType === "drawing" && drawingId !== share.targetId) {
+        throw notFound("Shared asset not found");
+      }
+      if (share.targetType === "folder" || share.targetType === "project") {
+        const drawing = await deps.drawingsRepo.get(share.userId, drawingId);
+        if (
+          (share.targetType === "folder" &&
+            drawing.folderId !== share.targetId) ||
+          (share.targetType === "project" &&
+            drawing.projectId !== share.targetId)
+        ) {
+          throw notFound("Shared asset not found");
+        }
+      }
+      const downloadUrl = await deps.s3Store.getAssetDownloadUrl(asset.s3Key);
+      return ok({ asset, downloadUrl }, requestId);
+    },
+  },
+  {
     method: "DELETE",
     path: "/share/:id",
     auth: "required",

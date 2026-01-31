@@ -1,6 +1,7 @@
 import {
   GithubIcon,
   eyeIcon,
+  LinkIcon,
   loginIcon,
   usersIcon,
 } from "@excalidraw/excalidraw/components/icons";
@@ -8,6 +9,7 @@ import { MainMenu } from "@excalidraw/excalidraw/index";
 import React from "react";
 
 import { isDevEnv } from "@excalidraw/common";
+import { useI18n } from "@excalidraw/excalidraw/i18n";
 
 import type { Theme } from "@excalidraw/element/types";
 
@@ -18,32 +20,31 @@ import type { AuthUser } from "../auth/auth";
 import { saveDebugState } from "./DebugCanvas";
 
 export const AppMainMenu: React.FC<{
-  onCollabDialogOpen: () => any;
-  isCollaborating: boolean;
-  isCollabEnabled: boolean;
+  isReadOnly?: boolean;
+  onShareLink?: () => void;
   theme: Theme | "system";
   setTheme: (theme: Theme | "system") => void;
   refresh: () => void;
   authUser?: AuthUser | null;
   onLogout?: () => void;
 }> = React.memo((props) => {
+  const { t } = useI18n();
   const UsersIcon = usersIcon;
   return (
     <MainMenu>
-      <MainMenu.DefaultItems.LoadScene />
-      <MainMenu.DefaultItems.SaveToActiveFile />
+      {!props.isReadOnly && <MainMenu.DefaultItems.LoadScene />}
+      {!props.isReadOnly && <MainMenu.DefaultItems.SaveToActiveFile />}
       <MainMenu.DefaultItems.Export />
       <MainMenu.DefaultItems.SaveAsImage />
-      {props.isCollabEnabled && (
-        <MainMenu.DefaultItems.LiveCollaborationTrigger
-          isCollaborating={props.isCollaborating}
-          onSelect={() => props.onCollabDialogOpen()}
-        />
+      {!props.isReadOnly && props.onShareLink && (
+        <MainMenu.Item icon={LinkIcon} onClick={props.onShareLink}>
+          {t("labels.share")}
+        </MainMenu.Item>
       )}
       <MainMenu.DefaultItems.CommandPalette className="highlighted" />
       <MainMenu.DefaultItems.SearchMenu />
       <MainMenu.DefaultItems.Help />
-      <MainMenu.DefaultItems.ClearCanvas />
+      {!props.isReadOnly && <MainMenu.DefaultItems.ClearCanvas />}
       <MainMenu.Separator />
       <MainMenu.ItemLink icon={GithubIcon} href={GITHUB_REPO_URL}>
         GitHub

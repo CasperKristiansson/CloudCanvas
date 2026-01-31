@@ -113,6 +113,16 @@ export type Asset = {
   createdAt: string;
 };
 
+export type Share = {
+  id: string;
+  targetType: "drawing" | "folder" | "project";
+  targetId: string;
+  userId: string;
+  permissions: "READ";
+  createdAt: string;
+  expiresAt?: string | null;
+};
+
 export const cloudApi = {
   async getProjects() {
     return request<{ projects: Project[] }>("/projects");
@@ -261,9 +271,29 @@ export const cloudApi = {
     targetId: string;
     expiresAt?: string;
   }) {
-    return request<{ share: Record<string, unknown> }>("/share", {
+    return request<{ share: Share }>("/share", {
       method: "POST",
       body: JSON.stringify(input),
     });
+  },
+  async getShare(id: string) {
+    return request<{
+      share: Share;
+      drawing?: Drawing;
+      drawings?: Drawing[];
+      content?: unknown;
+    }>(`/share/${id}`, { skipAuth: true });
+  },
+  async getShareDrawing(shareId: string, drawingId: string) {
+    return request<{ share: Share; drawing: Drawing; content: unknown }>(
+      `/share/${shareId}/drawings/${drawingId}`,
+      { skipAuth: true },
+    );
+  },
+  async getShareAsset(shareId: string, assetId: string) {
+    return request<{ asset: Asset; downloadUrl: string }>(
+      `/share/${shareId}/assets/${assetId}`,
+      { skipAuth: true },
+    );
   },
 };
