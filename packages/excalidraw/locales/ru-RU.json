@@ -279,7 +279,7 @@
       "line1": "Похоже, вы используете браузер Brave с включённой настройкой <bold>«Агрессивное блокирование определения отпечатков»</bold>.",
       "line2": "Это может привести к поломке <bold>текстовых объектов</bold> на рисунке.",
       "line3": "Мы настоятельно рекомендуем отключить эту настройку. Для этого нужно выполнить <link>эти шаги</link>.",
-      "line4": "Если отключение этой настройки не исправит отображение текстовых объектов, создайте <issueLink>Issue</issueLink> на нашем GitHub или напишите нам в <discordLink>Discord</discordLink>"
+      "line4": "If disabling this setting doesn't fix the display of text elements, please open an <issueLink>issue</issueLink> on GitHub."
     },
     "libraryElementTypeError": {
       "embeddable": "Встраиваемые элементы не могут быть добавлены в библиотеку.",
@@ -401,10 +401,7 @@
     "disk_button": "Сохранить в файл",
     "link_title": "Поделитесь ссылкой",
     "link_details": "Экспорт ссылки только для чтения.",
-    "link_button": "Экспорт в ссылку",
-    "excalidrawplus_description": "Сохраните сцену в ваше рабочее пространство Excalidraw+.",
-    "excalidrawplus_button": "Экспорт",
-    "excalidrawplus_exportError": "Не удалось экспортировать в Excalidraw+ на данный момент..."
+    "link_button": "Экспорт в ссылку"
   },
   "helpDialog": {
     "blog": "Прочитайте наш блог",
@@ -558,7 +555,6 @@
   "welcomeScreen": {
     "app": {
       "center_heading": "Все ваши данные сохраняются локально в вашем браузере.",
-      "center_heading_plus": "Хотите перейти на Excalidraw+?",
       "menuHint": "Экспорт, настройки, языки, ..."
     },
     "defaults": {
@@ -587,11 +583,6 @@
         "title": "Сохранить на диск",
         "button": "Сохранить на диск",
         "description": "Экспортировать данные сцены в файл, из которого можно импортировать позже."
-      },
-      "excalidrawPlus": {
-        "title": "Excalidraw+",
-        "button": "Экспорт в Excalidraw+",
-        "description": "Сохраните сцену в ваше рабочее пространство Excalidraw+."
       }
     },
     "modal": {

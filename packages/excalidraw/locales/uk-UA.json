@@ -279,7 +279,7 @@
       "line1": "Ви використовуєте браузер Brave з увімкненим налаштуванням <bold>Агресивного Блокування Розпізнавання Пристрою</bold>.",
       "line2": "Це може нашкодити <bold>текстовим елементам</bold> у ваших малюнках.",
       "line3": "Ми наполегливо рекомендуємо вимкнути це налаштування. Виконайте наступні <link>кроки</link>, щоб виправити це.",
-      "line4": "Якщо вимкнення цього параметра не вирішує показ текстових елементів, тоді створіть, будь ласка, <issueLink>запит на розв'язання проблеми</issueLink> на нашому GitHub або напишіть нам у <discordLink>Discord</discordLink>"
+      "line4": "If disabling this setting doesn't fix the display of text elements, please open an <issueLink>issue</issueLink> on GitHub."
     },
     "libraryElementTypeError": {
       "embeddable": "Вбудовані елементи не можна додати в бібліотеку.",
@@ -401,10 +401,7 @@
     "disk_button": "Зберегти до файлу",
     "link_title": "Доступ за посиланням",
     "link_details": "Експортувати як посилання тільки для читання.",
-    "link_button": "Експортувати у посилання",
-    "excalidrawplus_description": "Збережіть сцену у вашому обліковому записі Excalidraw+.",
-    "excalidrawplus_button": "Експортувати",
-    "excalidrawplus_exportError": "Не вдалося експортувати у Excalidraw+..."
+    "link_button": "Експортувати у посилання"
   },
   "helpDialog": {
     "blog": "Наш блог",
@@ -558,7 +555,6 @@
   "welcomeScreen": {
     "app": {
       "center_heading": "Всі ваші дані збережено локально у Вашому браузері.",
-      "center_heading_plus": "Чи бажаєте перейти до Excalidraw+?",
       "menuHint": "Експорт, налаштування, мови, ..."
     },
     "defaults": {
@@ -587,11 +583,6 @@
         "title": "Зберегти на диск",
         "button": "Зберегти на диск",
         "description": "Експорт даних сцени в файл, з якого можна імпортувати пізніше."
-      },
-      "excalidrawPlus": {
-        "title": "Excalidraw+",
-        "button": "Експортувати до Excalidraw+",
-        "description": "Зберегти сцену до робочого простору Excalidraw+."
       }
     },
     "modal": {

@@ -86,45 +86,38 @@
   }
 }
 
-.plus-banner {
+.cloudcanvas-user {
   display: flex;
-  justify-content: center;
-  cursor: pointer;
   align-items: center;
-  border: 1px solid var(--color-primary);
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--border-radius-lg);
-  background-color: var(--island-bg-color);
-  text-decoration: none !important;
+  gap: 0.6rem;
+  padding: 0.4rem 0.2rem;
+}
 
-  font-family: var(--ui-font);
-  font-size: 0.8333rem;
-  box-sizing: border-box;
-  height: var(--lg-button-size);
+.cloudcanvas-user__icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
 
-  border: none;
-  box-shadow: 0 0 0 1px var(--color-surface-lowest);
-  background-color: var(--color-surface-low);
-  color: var(--button-color, var(--color-on-surface)) !important;
-
-  &:active {
-    box-shadow: 0 0 0 1px var(--color-brand-active);
-  }
-
-  &:hover {
-    background-color: var(--color-primary);
-    color: white !important;
-  }
-
-  &:active {
-    background-color: var(--color-primary-darker);
+  svg {
+    width: 1rem;
+    height: 1rem;
   }
 }
 
-.theme--dark {
-  .plus-banner {
-    &:hover {
-      color: black !important;
-    }
-  }
+.cloudcanvas-user__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.cloudcanvas-user__name {
+  font-weight: 600;
+}
+
+.cloudcanvas-user__email {
+  font-size: 0.75rem;
+  opacity: 0.7;
 }

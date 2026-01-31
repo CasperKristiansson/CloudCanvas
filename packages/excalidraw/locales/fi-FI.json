@@ -279,7 +279,7 @@
       "line1": "",
       "line2": "",
       "line3": "",
-      "line4": ""
+      "line4": "If disabling this setting doesn't fix the display of text elements, please open an <issueLink>issue</issueLink> on GitHub."
     },
     "libraryElementTypeError": {
       "embeddable": "",
@@ -401,10 +401,7 @@
     "disk_button": "Tallenna tiedostoon",
     "link_title": "Jaettava linkki",
     "link_details": "Vie vain luku -linkkinä.",
-    "link_button": "Vie linkkinä",
-    "excalidrawplus_description": "Tallenna teos Excalidraw+ tilaan.",
-    "excalidrawplus_button": "Vie",
-    "excalidrawplus_exportError": "Ei voitu viedä Excalidraw+-palveluun tällä hetkellä..."
+    "link_button": "Vie linkkinä"
   },
   "helpDialog": {
     "blog": "Lue blogiamme",
@@ -558,7 +555,6 @@
   "welcomeScreen": {
     "app": {
       "center_heading": "Kaikki tietosi on tallennettu paikallisesti selaimellesi.",
-      "center_heading_plus": "Haluatko sen sijaan mennä Excalidraw+:aan?",
       "menuHint": "Vie, asetukset, kielet, ..."
     },
     "defaults": {
@@ -586,11 +582,6 @@
       "saveToDisk": {
         "title": "Tallenna levylle",
         "button": "Tallenna levylle",
-        "description": ""
-      },
-      "excalidrawPlus": {
-        "title": "Excalidraw+",
-        "button": "Vie Excalidraw+:aan",
         "description": ""
       }
     },

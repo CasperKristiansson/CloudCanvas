@@ -279,7 +279,7 @@
       "line1": "Sembra che tu stia utilizzando il browser Brave con l'impostazione <bold>Blocco aggressivo delle impronte digitali</bold> abilitata.",
       "line2": "Ciò potrebbe causare la rottura degli <bold>Elementi di testo</bold> nei tuoi disegni.",
       "line3": "Consigliamo vivamente di disabilitare questa impostazione. Puoi seguire <link>questi passaggi</link> su come farlo.",
-      "line4": "Se la disattivazione di questa impostazione non risolve la visualizzazione degli elementi di testo, apri un <issueLink>problema</issueLink> sul nostro GitHub o scrivici su <discordLink>Discord</discordLink>"
+      "line4": "If disabling this setting doesn't fix the display of text elements, please open an <issueLink>issue</issueLink> on GitHub."
     },
     "libraryElementTypeError": {
       "embeddable": "Gli elementi incorporabili non possono essere aggiunti alla libreria.",
@@ -401,10 +401,7 @@
     "disk_button": "Salva su file",
     "link_title": "Link condivisibile",
     "link_details": "Esporta come link di sola lettura.",
-    "link_button": "Esporta come Link",
-    "excalidrawplus_description": "Salva la scena nel tuo spazio di lavoro Excalidraw+.",
-    "excalidrawplus_button": "Esporta",
-    "excalidrawplus_exportError": "Non è stato possibile esportare su Excalidraw+ al questo momento..."
+    "link_button": "Esporta come Link"
   },
   "helpDialog": {
     "blog": "Leggi il nostro blog",
@@ -558,7 +555,6 @@
   "welcomeScreen": {
     "app": {
       "center_heading": "Tutti i tuoi dati sono salvati localmente nel browser.",
-      "center_heading_plus": "Volevi invece andare su Excalidraw+?",
       "menuHint": "Esporta, preferenze, lingue, ..."
     },
     "defaults": {
@@ -587,11 +583,6 @@
         "title": "Salva su disco",
         "button": "Salva su disco",
         "description": "Esporta i dati della scena su file, che potrai importare in seguito."
-      },
-      "excalidrawPlus": {
-        "title": "Excalidraw+",
-        "button": "Esporta su Excalidraw+",
-        "description": "Salva la scena sul tuo spazio di lavoro Excalidraw+."
       }
     },
     "modal": {

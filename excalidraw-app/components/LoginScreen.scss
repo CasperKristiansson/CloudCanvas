@@ -1,0 +1,281 @@
+.cloudcanvas-login {
+  --login-bg: #f7f2e9;
+  --login-ink: #1b1a17;
+  --login-ink-soft: #3d3a33;
+  --login-accent: #ff6b4a;
+  --login-accent-deep: #e05232;
+  --login-mint: #27c3a8;
+  --login-card: #fff8ef;
+  --login-border: rgba(27, 26, 23, 0.12);
+  --login-shadow: 0 30px 80px rgba(27, 26, 23, 0.18);
+  --login-radius: 24px;
+
+  position: relative;
+  min-height: 100vh;
+  padding: 4rem clamp(1.5rem, 4vw, 5rem);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+      circle at top right,
+      rgba(255, 107, 74, 0.25),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(39, 195, 168, 0.2),
+      transparent 60%
+    ),
+    var(--login-bg);
+  color: var(--login-ink);
+  font-family: "Nunito", "Excalifont", "Xiaolai", sans-serif;
+  overflow: hidden;
+}
+
+.cloudcanvas-login__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cloudcanvas-login__grid {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 70%;
+  background-image: linear-gradient(
+      rgba(27, 26, 23, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(27, 26, 23, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  transform: skewY(-5deg);
+  opacity: 0.4;
+}
+
+.cloudcanvas-login__orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(0px);
+  opacity: 0.85;
+  animation: float 12s ease-in-out infinite;
+}
+
+.cloudcanvas-login__orb--one {
+  width: 280px;
+  height: 280px;
+  right: 8%;
+  top: 10%;
+  background: radial-gradient(circle, #ffd6c9 0%, rgba(255, 214, 201, 0) 70%);
+  animation-delay: -2s;
+}
+
+.cloudcanvas-login__orb--two {
+  width: 220px;
+  height: 220px;
+  left: 6%;
+  bottom: 12%;
+  background: radial-gradient(circle, #d6f7f1 0%, rgba(214, 247, 241, 0) 70%);
+  animation-delay: -6s;
+}
+
+.cloudcanvas-login__orb--three {
+  width: 140px;
+  height: 140px;
+  right: 40%;
+  bottom: 20%;
+  background: radial-gradient(circle, #fff2c5 0%, rgba(255, 242, 197, 0) 70%);
+  animation-delay: -10s;
+}
+
+.cloudcanvas-login__content {
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  width: min(1100px, 100%);
+  z-index: 1;
+}
+
+.cloudcanvas-login__hero {
+  display: grid;
+  gap: 1.5rem;
+  animation: fadeInUp 0.9s ease both;
+}
+
+.cloudcanvas-login__eyebrow {
+  font-family: "Excalifont", "Xiaolai", cursive;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--login-accent-deep);
+}
+
+.cloudcanvas-login__hero h1 {
+  font-size: clamp(2.6rem, 4vw, 4rem);
+  line-height: 1.05;
+  margin: 0;
+  font-family: "Excalifont", "Xiaolai", cursive;
+}
+
+.cloudcanvas-login__hero p {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--login-ink-soft);
+  margin: 0;
+}
+
+.cloudcanvas-login__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.cloudcanvas-login__meta div {
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(27, 26, 23, 0.08);
+  box-shadow: 0 12px 24px rgba(27, 26, 23, 0.08);
+}
+
+.cloudcanvas-login__meta span {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--login-ink-soft);
+}
+
+.cloudcanvas-login__meta strong {
+  display: block;
+  font-size: 1rem;
+  margin-top: 0.35rem;
+}
+
+.cloudcanvas-login__card {
+  background: var(--login-card);
+  border: 1px solid var(--login-border);
+  border-radius: var(--login-radius);
+  padding: 2.4rem 2.6rem;
+  box-shadow: var(--login-shadow);
+  display: grid;
+  gap: 1.5rem;
+  animation: fadeInUp 1s ease both 0.1s;
+}
+
+.cloudcanvas-login__card-header h2 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.6rem;
+}
+
+.cloudcanvas-login__card-header p {
+  margin: 0;
+  color: var(--login-ink-soft);
+  line-height: 1.6;
+}
+
+.cloudcanvas-login__label {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  color: var(--login-ink-soft);
+}
+
+.cloudcanvas-login__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  border: none;
+  background: var(--login-ink);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 16px 24px rgba(27, 26, 23, 0.2);
+}
+
+.cloudcanvas-login__button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
+
+.cloudcanvas-login__button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 30px rgba(27, 26, 23, 0.3);
+}
+
+.cloudcanvas-login__button-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--login-accent);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-family: "Excalifont", "Xiaolai", cursive;
+}
+
+.cloudcanvas-login__g {
+  font-size: 1.1rem;
+}
+
+.cloudcanvas-login__hint {
+  font-size: 0.85rem;
+  color: var(--login-ink-soft);
+}
+
+.cloudcanvas-login__error {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 107, 74, 0.12);
+  color: #7d2a16;
+  border: 1px solid rgba(255, 107, 74, 0.3);
+  font-size: 0.9rem;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@media (max-width: 960px) {
+  .cloudcanvas-login__content {
+    grid-template-columns: 1fr;
+  }
+
+  .cloudcanvas-login__card {
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .cloudcanvas-login {
+    padding: 3rem 1.5rem;
+  }
+
+  .cloudcanvas-login__meta {
+    grid-template-columns: 1fr;
+  }
+}

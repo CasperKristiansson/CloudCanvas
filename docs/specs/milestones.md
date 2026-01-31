@@ -3,46 +3,46 @@
 Note: Deploy as a static website only (no SSR). Frontend must be served via S3 + CloudFront with a custom domain.
 
 ## Milestone 1 — De-Plus, rebrand, and offline cleanup
-- [ ] Milestone 1 — All Excalidraw+ CTAs/links/redirects removed, no plus UI remains, offline/PWA is disabled.
-- [ ] M1.1 Remove Excalidraw+ auto-redirect in `excalidraw-app/index.html`.
-- [ ] M1.2 Delete/replace Excalidraw+ export flow: `excalidraw-app/components/ExportToExcalidrawPlus.tsx`, `excalidraw-app/ExcalidrawPlusIframeExport.tsx`, and remove usage in `excalidraw-app/App.tsx`.
-- [ ] M1.3 Remove promo banners and plus links: `excalidraw-app/components/ExcalidrawPlusPromoBanner.tsx`, `excalidraw-app/components/AppSidebar.tsx`, `excalidraw-app/components/AppWelcomeScreen.tsx`, `excalidraw-app/components/AppMainMenu.tsx`.
-- [ ] M1.4 Replace social links to keep GitHub only: update `excalidraw-app/components/AppMainMenu.tsx` and `packages/excalidraw/components/HelpDialog.tsx`.
-- [ ] M1.5 Remove plus cookies and auth flags: delete `COOKIES.AUTH_STATE_COOKIE` and `isExcalidrawPlusSignedUser` from `excalidraw-app/app_constants.ts` and usages.
-- [ ] M1.6 Remove plus upsell copy in AI UI: update `excalidraw-app/components/AI.tsx`.
-- [ ] M1.7 Remove plus promo assets from `public/oss_promo_*` and update any CSS refs.
-- [ ] M1.8 Disable PWA/offline: remove `registerSW()` in `excalidraw-app/index.tsx` and disable `VitePWA` in `excalidraw-app/vite.config.mts` by default.
-- [ ] M1.9 Cleanup i18n keys for Excalidraw+ in `packages/excalidraw/locales/*.json` and update snapshots in `packages/excalidraw/tests/*` and `excalidraw-app/tests/*`.
+- [x] Milestone 1 — All Excalidraw+ CTAs/links/redirects removed, no plus UI remains, offline/PWA is disabled.
+- [x] M1.1 Remove Excalidraw+ auto-redirect in `excalidraw-app/index.html`.
+- [x] M1.2 Delete/replace Excalidraw+ export flow: `excalidraw-app/components/ExportToExcalidrawPlus.tsx`, `excalidraw-app/ExcalidrawPlusIframeExport.tsx`, and remove usage in `excalidraw-app/App.tsx`.
+- [x] M1.3 Remove promo banners and plus links: `excalidraw-app/components/ExcalidrawPlusPromoBanner.tsx`, `excalidraw-app/components/AppSidebar.tsx`, `excalidraw-app/components/AppWelcomeScreen.tsx`, `excalidraw-app/components/AppMainMenu.tsx`.
+- [x] M1.4 Replace social links to keep GitHub only: update `excalidraw-app/components/AppMainMenu.tsx` and `packages/excalidraw/components/HelpDialog.tsx`.
+- [x] M1.5 Remove plus cookies and auth flags: delete `COOKIES.AUTH_STATE_COOKIE` and `isExcalidrawPlusSignedUser` from `excalidraw-app/app_constants.ts` and usages.
+- [x] M1.6 Remove plus upsell copy in AI UI: update `excalidraw-app/components/AI.tsx`.
+- [x] M1.7 Remove plus promo assets from `public/oss_promo_*` and update any CSS refs.
+- [x] M1.8 Disable PWA/offline: remove `registerSW()` in `excalidraw-app/index.tsx` and disable `VitePWA` in `excalidraw-app/vite.config.mts` by default.
+- [x] M1.9 Cleanup i18n keys for Excalidraw+ in `packages/excalidraw/locales/*.json` and update snapshots in `packages/excalidraw/tests/*` and `excalidraw-app/tests/*`.
 
 ## Milestone 2 — AWS infrastructure (Terraform, eu-north-1)
-- [ ] Milestone 2 — Terraform provisions Cognito, DynamoDB, S3, API, and CloudFront, with outputs wired to app envs.
-- [ ] M2.1 Create `infra/terraform/` and mirror conventions from `../finance-tracker` (state backend, providers, vars).
-- [ ] M2.2 Provision DynamoDB table `excalidraw_cloud` with PK/SK + GSIs for updatedAt, tags, and title prefix search.
-- [ ] M2.3 Provision S3 buckets for drawings JSON and image assets with private access + lifecycle rules.
-- [ ] M2.4 Provision Cognito user pool + Google IdP + hosted UI domain, output `COGNITO_DOMAIN`, `USER_POOL_ID`, `CLIENT_ID`.
-- [ ] M2.5 Provision API Gateway + Lambda (or ECS) with IAM roles granting DynamoDB/S3 access; output `API_BASE_URL`.
-- [ ] M2.6 Provision static hosting (S3 + CloudFront + ACM) for the web app and output `APP_URL`.
-- [ ] M2.7 Add `infra/README.md` describing apply/destroy steps and required env outputs.
+- [x] Milestone 2 — Terraform provisions Cognito, DynamoDB, S3, API, and CloudFront, with outputs wired to app envs.
+- [x] M2.1 Create `infra/terraform/` and mirror conventions from `../finance-tracker` (state backend, providers, vars).
+- [x] M2.2 Provision DynamoDB table `excalidraw_cloud` with PK/SK + GSIs for updatedAt, tags, and title prefix search.
+- [x] M2.3 Provision S3 buckets for drawings JSON and image assets with private access + lifecycle rules.
+- [x] M2.4 Provision Cognito user pool + Google IdP + hosted UI domain, output `COGNITO_DOMAIN`, `USER_POOL_ID`, `CLIENT_ID`.
+- [x] M2.5 Provision API Gateway + Lambda (or ECS) with IAM roles granting DynamoDB/S3 access; output `API_BASE_URL`.
+- [x] M2.6 Provision static hosting (S3 + CloudFront + ACM) for the web app and output `APP_URL`.
+- [x] M2.7 Add `infra/README.md` describing apply/destroy steps and required env outputs.
 
 ## Milestone 3 — Cloud API (TypeScript backend)
-- [ ] Milestone 3 — Authenticated REST API for projects/folders/drawings/assets/shares, backed by DynamoDB + S3.
-- [ ] M3.1 Create `apps/cloud-api/` (or `server/`) with TS build + lint scripts, and deploy entrypoint for Lambda/ECS.
-- [ ] M3.2 Implement Cognito JWT verification middleware with JWK caching and userId injection.
-- [ ] M3.3 Implement DynamoDB repository layer in `apps/cloud-api/src/repos/` for projects, folders, drawings, tags, trash.
-- [ ] M3.4 Implement CRUD endpoints: `/projects`, `/folders`, `/drawings` with ownership checks and validation.
-- [ ] M3.5 Implement drawing content endpoints `/drawings/:id/content` (PUT/GET) storing JSON in S3 + metadata in DynamoDB.
-- [ ] M3.6 Implement asset endpoints: `POST /assets` returns presigned upload URL; `GET /assets/:id` returns presigned download URL.
-- [ ] M3.7 Implement share endpoints: `POST /share`, `GET /share/:id`, `DELETE /share/:id` supporting read-only access.
-- [ ] M3.8 Add request validation (zod) and error envelope standardization.
-- [ ] M3.9 Add unit tests for repo + handlers using `vitest`.
+- [x] Milestone 3 — Authenticated REST API for projects/folders/drawings/assets/shares, backed by DynamoDB + S3.
+- [x] M3.1 Create `apps/cloud-api/` (or `server/`) with TS build + lint scripts, and deploy entrypoint for Lambda/ECS.
+- [x] M3.2 Implement Cognito JWT verification middleware with JWK caching and userId injection.
+- [x] M3.3 Implement DynamoDB repository layer in `apps/cloud-api/src/repos/` for projects, folders, drawings, tags, trash.
+- [x] M3.4 Implement CRUD endpoints: `/projects`, `/folders`, `/drawings` with ownership checks and validation.
+- [x] M3.5 Implement drawing content endpoints `/drawings/:id/content` (PUT/GET) storing JSON in S3 + metadata in DynamoDB.
+- [x] M3.6 Implement asset endpoints: `POST /assets` returns presigned upload URL; `GET /assets/:id` returns presigned download URL.
+- [x] M3.7 Implement share endpoints: `POST /share`, `GET /share/:id`, `DELETE /share/:id` supporting read-only access.
+- [x] M3.8 Add request validation (zod) and error envelope standardization.
+- [x] M3.9 Add unit tests for repo + handlers using `vitest`.
 
 ## Milestone 4 — Google auth + branded login UI
-- [ ] Milestone 4 — Login is required; users authenticate with Google via Cognito before using the editor.
-- [ ] M4.1 Add `excalidraw-app/auth/` with Cognito Hosted UI login, callback handling, token storage, and logout.
-- [ ] M4.2 Implement branded login screen `excalidraw-app/components/LoginScreen.tsx` + `LoginScreen.scss` with Google button.
-- [ ] M4.3 Gate `excalidraw-app/App.tsx`: render login screen when unauthenticated (except share view).
-- [ ] M4.4 Add logout item + user display in `excalidraw-app/components/AppMainMenu.tsx` or sidebar header.
-- [ ] M4.5 Replace `.env.*` values: add AWS/Cognito/API envs and remove Firebase/Plus envs.
+- [x] Milestone 4 — Login is required; users authenticate with Google via Cognito before using the editor.
+- [x] M4.1 Add `excalidraw-app/auth/` with Cognito Hosted UI login, callback handling, token storage, and logout.
+- [x] M4.2 Implement branded login screen `excalidraw-app/components/LoginScreen.tsx` + `LoginScreen.scss` with Google button.
+- [x] M4.3 Gate `excalidraw-app/App.tsx`: render login screen when unauthenticated (except share view).
+- [x] M4.4 Add logout item + user display in `excalidraw-app/components/AppMainMenu.tsx` or sidebar header.
+- [x] M4.5 Replace `.env.*` values: add AWS/Cognito/API envs and remove Firebase/Plus envs.
 
 ## Milestone 5 — Workspace UI + cloud persistence
 - [ ] Milestone 5 — Projects/folders/drawings are first-class, autosaved to AWS with image assets stored in S3.

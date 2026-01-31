@@ -1,0 +1,21 @@
+aws_profile            = "Personal"
+account_id             = "123456789012"
+root_domain_name       = "casperkristiansson.com"
+app_subdomain          = "cloudcanvas"
+api_subdomain          = "cloudcanvas-api"
+cognito_domain_prefix  = "cloudcanvas"
+
+google_oauth_client_id     = "REPLACE_ME"
+google_oauth_client_secret = "REPLACE_ME"
+
+frontend_callback_urls = [
+  "https://cloudcanvas.casperkristiansson.com/auth/callback",
+]
+
+frontend_logout_urls = [
+  "https://cloudcanvas.casperkristiansson.com",
+]
+
+cors_allowed_origins = [
+  "https://cloudcanvas.casperkristiansson.com",
+]

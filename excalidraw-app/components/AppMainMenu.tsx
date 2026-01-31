@@ -1,7 +1,8 @@
 import {
-  loginIcon,
-  ExcalLogo,
+  GithubIcon,
   eyeIcon,
+  loginIcon,
+  usersIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { MainMenu } from "@excalidraw/excalidraw/index";
 import React from "react";
@@ -11,7 +12,8 @@ import { isDevEnv } from "@excalidraw/common";
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../app-language/LanguageList";
-import { isExcalidrawPlusSignedUser } from "../app_constants";
+import { GITHUB_REPO_URL } from "../app_constants";
+import type { AuthUser } from "../auth/auth";
 
 import { saveDebugState } from "./DebugCanvas";
 
@@ -22,7 +24,10 @@ export const AppMainMenu: React.FC<{
   theme: Theme | "system";
   setTheme: (theme: Theme | "system") => void;
   refresh: () => void;
+  authUser?: AuthUser | null;
+  onLogout?: () => void;
 }> = React.memo((props) => {
+  const UsersIcon = usersIcon;
   return (
     <MainMenu>
       <MainMenu.DefaultItems.LoadScene />
@@ -40,25 +45,36 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.Help />
       <MainMenu.DefaultItems.ClearCanvas />
       <MainMenu.Separator />
-      <MainMenu.ItemLink
-        icon={ExcalLogo}
-        href={`${
-          import.meta.env.VITE_APP_PLUS_LP
-        }/plus?utm_source=excalidraw&utm_medium=app&utm_content=hamburger`}
-        className=""
-      >
-        Excalidraw+
+      <MainMenu.ItemLink icon={GithubIcon} href={GITHUB_REPO_URL}>
+        GitHub
       </MainMenu.ItemLink>
-      <MainMenu.DefaultItems.Socials />
-      <MainMenu.ItemLink
-        icon={loginIcon}
-        href={`${import.meta.env.VITE_APP_PLUS_APP}${
-          isExcalidrawPlusSignedUser ? "" : "/sign-up"
-        }?utm_source=signin&utm_medium=app&utm_content=hamburger`}
-        className="highlighted"
-      >
-        {isExcalidrawPlusSignedUser ? "Sign in" : "Sign up"}
-      </MainMenu.ItemLink>
+      {props.authUser && (
+        <MainMenu.ItemCustom>
+          <div className="cloudcanvas-user">
+            <span className="cloudcanvas-user__icon">
+              <UsersIcon />
+            </span>
+            <div className="cloudcanvas-user__meta">
+              <span className="cloudcanvas-user__name">
+                {props.authUser.name || props.authUser.email || "Signed in"}
+              </span>
+              {props.authUser.email && (
+                <span className="cloudcanvas-user__email">
+                  {props.authUser.email}
+                </span>
+              )}
+            </div>
+          </div>
+        </MainMenu.ItemCustom>
+      )}
+      {props.authUser && props.onLogout && (
+        <MainMenu.Item
+          icon={loginIcon}
+          onClick={() => props.onLogout?.()}
+        >
+          Log out
+        </MainMenu.Item>
+      )}
       {isDevEnv() && (
         <MainMenu.Item
           icon={eyeIcon}

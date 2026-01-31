@@ -279,7 +279,7 @@
       "line1": "به نظر می‌رسد از مرورگر Brave با تنظیم <bold> مسدود کردن شدید اثرانگشت</bold> استفاده می‌کنید.",
       "line2": "این می تواند منجر به شکستن <bold>عناصر متن</bold> در نقاشی های شما شود.",
       "line3": "اکیداً توصیه می کنیم این تنظیم را غیرفعال کنید. برای نحوه انجام این کار می‌توانید <link>این مراحل</link> را دنبال کنید.",
-      "line4": "اگر غیرفعال کردن این تنظیم نمایش عناصر متنی را برطرف نکرد، لطفاً یک <issueLink>مشکل</issueLink> را در GitHub ما باز کنید یا برای ما در <discordLink>Discord</discordLink> بنویسید"
+      "line4": "If disabling this setting doesn't fix the display of text elements, please open an <issueLink>issue</issueLink> on GitHub."
     },
     "libraryElementTypeError": {
       "embeddable": "عناصر افزوده شده نمی توانند به کتابخانه افزوده شوند.",
@@ -401,10 +401,7 @@
     "disk_button": "ذخیره در فایل",
     "link_title": "لینک قابل اشتراک‌گذاری",
     "link_details": "خروجی به عنوان یک پیوند فقط خواندنی.",
-    "link_button": "خروجی در فایل",
-    "excalidrawplus_description": "صحنه را در فضای کاری Excalidraw+ خود ذخیره کنید.",
-    "excalidrawplus_button": "خروجی گرفتن",
-    "excalidrawplus_exportError": "در حال حاضر نمی‌توان به Excalidraw+ صادر کرد..."
+    "link_button": "خروجی در فایل"
   },
   "helpDialog": {
     "blog": "بلاگ ما را بخوانید",
@@ -558,7 +555,6 @@
   "welcomeScreen": {
     "app": {
       "center_heading": "تمام داده های شما به صورت محلی در مرورگر شما ذخیره می شود.",
-      "center_heading_plus": "آیا می‌خواهید به جای آن به Excalidraw+ بروید؟",
       "menuHint": "خروجی، ترجیحات، زبان ها، ..."
     },
     "defaults": {
@@ -587,11 +583,6 @@
         "title": "ذخیره در دیسک",
         "button": "ذخیره در دیسک",
         "description": "خروجی از داده های صحنه را به عنوان فایل که بعدا می توانید بیافزایید."
-      },
-      "excalidrawPlus": {
-        "title": "Excalidraw+",
-        "button": "خروجی به Excalidraw+",
-        "description": "ذخیره صفحه در میز کار Excalidraw+."
       }
     },
     "modal": {

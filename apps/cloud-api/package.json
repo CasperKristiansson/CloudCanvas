@@ -1,0 +1,27 @@
+{
+  "name": "@cloudcanvas/cloud-api",
+  "private": true,
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:lambda": "node scripts/build-lambda.js && node scripts/copy-lambda.js",
+    "lint": "eslint --max-warnings=0 \"src/**/*.{ts,tsx}\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest --config vitest.config.ts --run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.758.0",
+    "@aws-sdk/client-s3": "3.758.0",
+    "@aws-sdk/lib-dynamodb": "3.758.0",
+    "@aws-sdk/s3-request-presigner": "3.758.0",
+    "jose": "5.10.0",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.152",
+    "@types/node": "22.10.5",
+    "esbuild": "0.25.0"
+  }
+}

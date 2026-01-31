@@ -279,7 +279,7 @@
       "line1": "බ්‍රේව් බ්‍රව්සරයේ පෙළ මැනීමේ දෝෂය",
       "line2": "මෙම දෝෂය බ්‍රේව් බ්‍රව්සරයේ ගැටලුවකි",
       "line3": "කරුණාකර වෙනත් බ්‍රව්සරයක් භාවිතා කරන්න",
-      "line4": "අපගේ උපදෙස් පිටුවට පිවිසෙන්න"
+      "line4": "If disabling this setting doesn't fix the display of text elements, please open an <issueLink>issue</issueLink> on GitHub."
     },
     "libraryElementTypeError": {
       "embeddable": "බිහිදැමිය හැකි අංග වර්ග දෝෂය",
@@ -401,10 +401,7 @@
     "disk_button": "තැටි බොත්තම",
     "link_title": "සබැඳි මාතෘකාව",
     "link_details": "සබැඳි විස්තර",
-    "link_button": "සබැඳි බොත්තම",
-    "excalidrawplus_description": "ExcalidrawPlus විස්තර",
-    "excalidrawplus_button": "ExcalidrawPlus බොත්තම",
-    "excalidrawplus_exportError": "ExcalidrawPlus නිර්යාත දෝෂය"
+    "link_button": "සබැඳි බොත්තම"
   },
   "helpDialog": {
     "blog": "බ්ලොග්",
@@ -558,7 +555,6 @@
   "welcomeScreen": {
     "app": {
       "center_heading": "අයදුම් මධ්‍ය ශීර්ෂය",
-      "center_heading_plus": "අයදුම් මධ්‍ය ශීර්ෂය Plus",
       "menuHint": "මෙනු ඉඟිය"
     },
     "defaults": {
@@ -587,11 +583,6 @@
         "title": "තැටියට සුරැකීම ආවරණය",
         "button": "තැටියට සුරැකීම බොත්තම",
         "description": "තැටියට සුරැකීම විස්තර"
-      },
-      "excalidrawPlus": {
-        "title": "ExcalidrawPlus ආවරණය",
-        "button": "ExcalidrawPlus බොත්තම",
-        "description": "ExcalidrawPlus විස්තර"
       }
     },
     "modal": {
