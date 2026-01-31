@@ -86,6 +86,16 @@
   }
 }
 
+.excalidraw-app.with-sidebar {
+  padding-left: 280px;
+}
+
+@media (max-width: 900px) {
+  .excalidraw-app.with-sidebar {
+    padding-left: 0;
+  }
+}
+
 .cloudcanvas-user {
   display: flex;
   align-items: center;

@@ -1,0 +1,327 @@
+.cloudcanvas-sidebar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 280px;
+  background: #f9f5ef;
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1rem;
+  gap: 1rem;
+  z-index: 4;
+  overflow-y: auto;
+}
+
+.cloudcanvas-sidebar__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.cloudcanvas-sidebar__eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(15, 23, 42, 0.5);
+}
+
+.cloudcanvas-sidebar__header h3 {
+  margin: 0.35rem 0 0;
+  font-size: 1.2rem;
+}
+
+.cloudcanvas-sidebar__header-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cloudcanvas-sidebar__tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.cloudcanvas-sidebar__tab {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.75rem;
+  color: rgba(15, 23, 42, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.cloudcanvas-sidebar__tab.is-active {
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.08);
+}
+
+.cloudcanvas-sidebar__tab svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cloudcanvas-sidebar__search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.cloudcanvas-sidebar__search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  padding: 0.35rem 0.5rem;
+}
+
+.cloudcanvas-sidebar__search-field input {
+  border: none;
+  background: transparent;
+  flex: 1;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.cloudcanvas-sidebar__search-icon,
+.cloudcanvas-sidebar__search-prefix {
+  display: grid;
+  place-items: center;
+  color: rgba(15, 23, 42, 0.5);
+}
+
+.cloudcanvas-sidebar__search-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cloudcanvas-sidebar__clear {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: rgba(15, 23, 42, 0.5);
+}
+
+.cloudcanvas-sidebar__clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cloudcanvas-sidebar__tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cloudcanvas-sidebar__tag-chip {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.04);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  color: rgba(15, 23, 42, 0.75);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+}
+
+.cloudcanvas-sidebar__tag-chip.is-active {
+  background: rgba(255, 107, 74, 0.16);
+  border-color: rgba(255, 107, 74, 0.4);
+  color: #7d2a16;
+}
+
+.cloudcanvas-sidebar__tag-chip.is-closable svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cloudcanvas-sidebar__icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cloudcanvas-sidebar__import {
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.cloudcanvas-sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cloudcanvas-sidebar__project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cloudcanvas-sidebar__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.cloudcanvas-sidebar__row.is-active {
+  background: rgba(255, 107, 74, 0.15);
+  color: #7d2a16;
+}
+
+.cloudcanvas-sidebar__row--project {
+  font-weight: 600;
+}
+
+.cloudcanvas-sidebar__row--drawing {
+  font-size: 0.9rem;
+}
+
+.cloudcanvas-sidebar__row--trash {
+  font-size: 0.88rem;
+}
+
+.cloudcanvas-sidebar__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.cloudcanvas-sidebar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloudcanvas-sidebar__label-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cloudcanvas-sidebar__meta {
+  font-size: 0.68rem;
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.cloudcanvas-sidebar__action {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(15, 23, 42, 0.7);
+}
+
+.cloudcanvas-sidebar__row-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.cloudcanvas-sidebar__tree {
+  margin-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cloudcanvas-sidebar__panel {
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.cloudcanvas-sidebar__panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cloudcanvas-sidebar__panel-subtitle {
+  font-size: 0.7rem;
+  color: rgba(15, 23, 42, 0.6);
+  font-weight: 500;
+}
+
+.cloudcanvas-sidebar__tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.cloudcanvas-sidebar__tag-form {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.cloudcanvas-sidebar__tag-form input {
+  flex: 1;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  padding: 0.35rem 0.5rem;
+  font-size: 0.8rem;
+  outline: none;
+  background: #fff;
+}
+
+.cloudcanvas-sidebar__tag-form button {
+  border: none;
+  border-radius: 10px;
+  background: #ff6b4a;
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .cloudcanvas-sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+}

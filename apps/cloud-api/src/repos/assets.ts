@@ -40,11 +40,16 @@ export class AssetsRepo {
 
   async create(
     userId: string,
-    input: { drawingId?: string | null; contentType?: string | null; size?: number | null },
+    input: {
+      assetId?: string;
+      drawingId?: string | null;
+      contentType?: string | null;
+      size?: number | null;
+    },
   ): Promise<Asset> {
     const now = nowIso();
     const asset: Asset = {
-      id: newId(),
+      id: input.assetId ?? newId(),
       drawingId: input.drawingId ?? null,
       contentType: input.contentType ?? null,
       size: input.size ?? null,

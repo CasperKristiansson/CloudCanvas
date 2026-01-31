@@ -1,0 +1,42 @@
+.WorkspaceModal {
+  .WorkspaceModal__content {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h3 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-color-secondary, #57606a);
+  }
+
+  .WorkspaceModal__input {
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    font-size: 0.95rem;
+  }
+
+  .WorkspaceModal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  .WorkspaceModal__button {
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .WorkspaceModal__button--danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: rgba(185, 28, 28, 0.3);
+  }
+}

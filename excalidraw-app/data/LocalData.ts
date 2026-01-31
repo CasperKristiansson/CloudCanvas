@@ -46,6 +46,7 @@ import { Locker } from "./Locker";
 import { updateBrowserStateVersion } from "./tabSync";
 
 const filesStore = createStore("files-db", "files-store");
+const isCloudMode = () => !!import.meta.env.VITE_CLOUD_API_BASE_URL;
 
 export const localStorageQuotaExceededAtom = atom(false);
 
@@ -73,6 +74,9 @@ const saveDataStateToLocalStorage = (
   elements: readonly ExcalidrawElement[],
   appState: AppState,
 ) => {
+  if (isCloudMode()) {
+    return;
+  }
   const localStorageQuotaExceeded = appJotaiStore.get(
     localStorageQuotaExceededAtom,
   );
@@ -139,6 +143,9 @@ export class LocalData {
     files: BinaryFiles,
     onFilesSaved: () => void,
   ) => {
+    if (isCloudMode()) {
+      return;
+    }
     // we need to make the `isSavePaused` check synchronously (undebounced)
     if (!this.isSavePaused()) {
       this._save(elements, appState, files, onFilesSaved);

@@ -2,6 +2,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
   type GetObjectCommandOutput,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -55,6 +56,15 @@ export class S3Store {
       }),
     );
     return toString(result.Body);
+  }
+
+  async deleteDrawingJson(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({
+        Bucket: this.drawingsBucket,
+        Key: key,
+      }),
+    );
   }
 
   async getAssetUploadUrl(key: string, contentType?: string): Promise<string> {

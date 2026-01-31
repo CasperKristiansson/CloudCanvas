@@ -70,6 +70,8 @@ const buildDeps = (): Dependencies => ({
     update: vi.fn(),
     get: vi.fn(),
     trash: vi.fn(),
+    restore: vi.fn(),
+    remove: vi.fn(),
     touchContent: vi.fn(),
   } as unknown as Dependencies["drawingsRepo"],
   assetsRepo: {
@@ -86,9 +88,11 @@ const buildDeps = (): Dependencies => ({
   s3Store: {
     putDrawingJson: vi.fn(),
     getDrawingJson: vi.fn(),
+    deleteDrawingJson: vi.fn(),
     getAssetUploadUrl: vi.fn(),
     getAssetDownloadUrl: vi.fn(),
   } as unknown as Dependencies["s3Store"],
+  trashRetentionDays: undefined,
 });
 
 describe("cloud-api handler", () => {

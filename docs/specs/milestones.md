@@ -45,23 +45,23 @@ Note: Deploy as a static website only (no SSR). Frontend must be served via S3 +
 - [x] M4.5 Replace `.env.*` values: add AWS/Cognito/API envs and remove Firebase/Plus envs.
 
 ## Milestone 5 — Workspace UI + cloud persistence
-- [ ] Milestone 5 — Projects/folders/drawings are first-class, autosaved to AWS with image assets stored in S3.
-- [ ] M5.1 Add API client `excalidraw-app/data/cloudApi.ts` with typed calls and error handling.
-- [ ] M5.2 Add workspace state in `excalidraw-app/state/workspace.ts` (projects, folders, drawings, selection, loading).
-- [ ] M5.3 Replace `excalidraw-app/components/AppSidebar.tsx` with `ProjectSidebar` showing project tree + actions.
-- [ ] M5.4 Add modals in `excalidraw-app/components/workspace/` for create/rename/delete project/folder and drawing rename.
-- [ ] M5.5 Replace local scene bootstrap in `initializeScene` (App.tsx) with cloud load of active drawing.
-- [ ] M5.6 Replace `LocalData.save()` in `App.tsx` with `CloudData.save()` calling `/drawings/:id/content` on autosave.
-- [ ] M5.7 Replace `LocalData.fileStorage` with S3-backed file manager using presigned URLs (new `excalidraw-app/data/S3FileManager.ts`).
-- [ ] M5.8 Disable local tab sync and local autosave data where it conflicts: `excalidraw-app/data/LocalData.ts`, `excalidraw-app/data/tabSync.ts`.
-- [ ] M5.9 Ensure import/export flows still work and create cloud drawings on import.
+- [x] Milestone 5 — Projects/folders/drawings are first-class, autosaved to AWS with image assets stored in S3.
+- [x] M5.1 Add API client `excalidraw-app/data/cloudApi.ts` with typed calls and error handling.
+- [x] M5.2 Add workspace state in `excalidraw-app/state/workspace.ts` (projects, folders, drawings, selection, loading).
+- [x] M5.3 Replace `excalidraw-app/components/AppSidebar.tsx` with `ProjectSidebar` showing project tree + actions.
+- [x] M5.4 Add modals in `excalidraw-app/components/workspace/` for create/rename/delete project/folder and drawing rename.
+- [x] M5.5 Replace local scene bootstrap in `initializeScene` (App.tsx) with cloud load of active drawing.
+- [x] M5.6 Replace `LocalData.save()` in `App.tsx` with `CloudData.save()` calling `/drawings/:id/content` on autosave.
+- [x] M5.7 Replace `LocalData.fileStorage` with S3-backed file manager using presigned URLs (new `excalidraw-app/data/S3FileManager.ts`).
+- [x] M5.8 Disable local tab sync and local autosave data where it conflicts: `excalidraw-app/data/LocalData.ts`, `excalidraw-app/data/tabSync.ts`.
+- [x] M5.9 Ensure import/export flows still work and create cloud drawings on import.
 
 ## Milestone 6 — Tags, search, and trash
-- [ ] Milestone 6 — Tags/search/trash fully functional across user workspace.
-- [ ] M6.1 Add tag editor UI (sidebar or properties panel) and persist via `/drawings/:id` PATCH.
-- [ ] M6.2 Add search UI that queries `/drawings?q=...` and supports tag filters.
-- [ ] M6.3 Add trash view + restore + hard delete UI; wire to `/trash` endpoints.
-- [ ] M6.4 Add backend retention policy option (e.g., 7 days) for trashed drawings.
+- [x] Milestone 6 — Tags/search/trash fully functional across user workspace.
+- [x] M6.1 Add tag editor UI (sidebar or properties panel) and persist via `/drawings/:id` PATCH.
+- [x] M6.2 Add search UI that queries `/drawings?q=...` and supports tag filters.
+- [x] M6.3 Add trash view + restore + hard delete UI; wire to `/trash` endpoints.
+- [x] M6.4 Add backend retention policy option (e.g., 7 days) for trashed drawings.
 
 ## Milestone 7 — Share links + optional collaboration
 - [ ] Milestone 7 — Read-only share links for drawings/folders; collaboration decision executed.

@@ -9,12 +9,20 @@ const LOCAL_STATE_VERSIONS = {
 
 type BrowserStateTypes = keyof typeof LOCAL_STATE_VERSIONS;
 
+const isCloudMode = () => !!import.meta.env.VITE_CLOUD_API_BASE_URL;
+
 export const isBrowserStorageStateNewer = (type: BrowserStateTypes) => {
+  if (isCloudMode()) {
+    return false;
+  }
   const storageTimestamp = JSON.parse(localStorage.getItem(type) || "-1");
   return storageTimestamp > LOCAL_STATE_VERSIONS[type];
 };
 
 export const updateBrowserStateVersion = (type: BrowserStateTypes) => {
+  if (isCloudMode()) {
+    return;
+  }
   const timestamp = Date.now();
   try {
     localStorage.setItem(type, JSON.stringify(timestamp));
@@ -25,6 +33,9 @@ export const updateBrowserStateVersion = (type: BrowserStateTypes) => {
 };
 
 export const resetBrowserStateVersions = () => {
+  if (isCloudMode()) {
+    return;
+  }
   try {
     for (const key of Object.keys(
       LOCAL_STATE_VERSIONS,

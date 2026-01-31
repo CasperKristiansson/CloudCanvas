@@ -422,13 +422,75 @@ export class DrawingsRepo {
     }
   }
 
-  async remove(userId: string, drawingId: string): Promise<void> {
-    await deleteItem(this.client, {
-      TableName: this.tableName,
-      Key: {
-        pk: userPk(userId),
-        sk: drawingSk(drawingId),
+  async restore(userId: string, drawingId: string): Promise<Drawing> {
+    const updatedAt = nowIso();
+    try {
+      const result = await updateItem(this.client, {
+        TableName: this.tableName,
+        Key: {
+          pk: userPk(userId),
+          sk: drawingSk(drawingId),
+        },
+        UpdateExpression: "REMOVE trashedAt SET updatedAt = :updatedAt",
+        ExpressionAttributeValues: {
+          ":updatedAt": updatedAt,
+        },
+        ConditionExpression: "attribute_exists(sk)",
+        ReturnValues: "ALL_NEW",
+      });
+      if (!result.Attributes) {
+        throw notFound("Drawing not found");
+      }
+      const updated = fromDrawingItem(
+        result.Attributes as Record<string, unknown>,
+      );
+      if (updated.tags.length > 0) {
+        await Promise.all(
+          updated.tags.map((tag) =>
+            putItem(this.client, {
+              TableName: this.tableName,
+              Item: toTagIndexItem(userId, updated, tag),
+            }),
+          ),
+        );
+      }
+      return updated;
+    } catch (error) {
+      if ((error as { name?: string }).name === "ConditionalCheckFailedException") {
+        throw notFound("Drawing not found");
+      }
+      throw error;
+    }
+  }
+
+  async remove(userId: string, drawingId: string): Promise<Drawing> {
+    const existing = await this.get(userId, drawingId);
+    const tagDeletes = existing.tags.map((tag) => ({
+      Delete: {
+        TableName: this.tableName,
+        Key: {
+          pk: userPk(userId),
+          sk: `${TAG_PREFIX}${tag}#${drawingId}`,
+        },
       },
+    }));
+
+    await transactWrite(this.client, {
+      TransactItems: [
+        {
+          Delete: {
+            TableName: this.tableName,
+            Key: {
+              pk: userPk(userId),
+              sk: drawingSk(drawingId),
+            },
+            ConditionExpression: "attribute_exists(sk)",
+          },
+        },
+        ...tagDeletes,
+      ],
     });
+
+    return existing;
   }
 }

@@ -62,6 +62,7 @@ export type Dependencies = {
   tagsRepo: TagsRepo;
   trashRepo: TrashRepo;
   s3Store: S3Store;
+  trashRetentionDays?: number;
 };
 
 type RouteContext = {
@@ -120,6 +121,46 @@ const getBodyString = (event: APIGatewayProxyEventV2): string => {
   return event.isBase64Encoded
     ? Buffer.from(event.body, "base64").toString("utf8")
     : event.body;
+};
+
+const parseEpoch = (value?: string | null): number | null => {
+  if (!value) {
+    return null;
+  }
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? null : parsed;
+};
+
+const pruneExpiredTrash = async (
+  userId: string,
+  drawings: Array<{ id: string; s3Key: string; trashedAt?: string | null }>,
+  deps: Dependencies,
+) => {
+  const retentionDays = deps.trashRetentionDays;
+  if (!retentionDays || retentionDays <= 0) {
+    return drawings;
+  }
+  const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
+  const expired = drawings.filter((drawing) => {
+    const trashedAt = parseEpoch(drawing.trashedAt);
+    return trashedAt !== null && trashedAt < cutoff;
+  });
+  const expiredIds = new Set(expired.map((drawing) => drawing.id));
+  const kept = drawings.filter((drawing) => !expiredIds.has(drawing.id));
+  if (expired.length === 0) {
+    return drawings;
+  }
+  await Promise.all(
+    expired.map(async (drawing) => {
+      try {
+        await deps.drawingsRepo.remove(userId, drawing.id);
+        await deps.s3Store.deleteDrawingJson(drawing.s3Key);
+      } catch {
+        // best-effort cleanup; ignore failures to keep list responsive
+      }
+    }),
+  );
+  return kept;
 };
 
 const ensureOwner = (auth: AuthResult | null | undefined, ownerId: string) => {
@@ -378,6 +419,35 @@ const createRoutes = (deps: Dependencies): Route[] => [
     },
   },
   {
+    method: "GET",
+    path: "/trash",
+    auth: "required",
+    handler: async ({ auth, requestId }) => {
+      const drawings = await deps.trashRepo.list(auth!.userId);
+      const filtered = await pruneExpiredTrash(auth!.userId, drawings, deps);
+      return ok({ drawings: filtered }, requestId);
+    },
+  },
+  {
+    method: "POST",
+    path: "/trash/:id/restore",
+    auth: "required",
+    handler: async ({ auth, params, requestId }) => {
+      const drawing = await deps.drawingsRepo.restore(auth!.userId, params.id);
+      return ok({ drawing }, requestId);
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/trash/:id",
+    auth: "required",
+    handler: async ({ auth, params, requestId }) => {
+      const drawing = await deps.drawingsRepo.remove(auth!.userId, params.id);
+      await deps.s3Store.deleteDrawingJson(drawing.s3Key);
+      return ok({ deleted: true }, requestId);
+    },
+  },
+  {
     method: "POST",
     path: "/assets",
     auth: "required",
@@ -387,6 +457,7 @@ const createRoutes = (deps: Dependencies): Route[] => [
         throw new ApiError(413, "payload_too_large", "Asset payload too large");
       }
       const asset = await deps.assetsRepo.create(auth!.userId, {
+        assetId: input.assetId,
         drawingId: input.drawingId ?? null,
         contentType: input.contentType ?? null,
         size: input.size ?? null,
@@ -543,5 +614,6 @@ export const buildDefaultDependencies = (): Dependencies => {
     tagsRepo: new TagsRepo(config),
     trashRepo: new TrashRepo(config),
     s3Store: new S3Store(config),
+    trashRetentionDays: config.trashRetentionDays,
   };
 };
