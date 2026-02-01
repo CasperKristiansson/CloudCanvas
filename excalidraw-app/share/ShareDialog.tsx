@@ -13,18 +13,29 @@ export const shareDialogStateAtom = atom<{ isOpen: boolean }>({
   isOpen: false,
 });
 
+export type ShareTarget = {
+  type: "drawing" | "folder" | "project";
+  id: string;
+  label: string;
+  subtitle?: string;
+};
+
 export type ShareDialogProps = {
-  onCreateShareLink: () => Promise<void>;
+  targets: ShareTarget[];
+  onCreateShareLink: (target: ShareTarget) => Promise<void>;
 };
 
 const ShareDialogInner = ({
   handleClose,
   onCreateShareLink,
+  targets,
 }: {
   handleClose: () => void;
-  onCreateShareLink: () => Promise<void>;
+  onCreateShareLink: (target: ShareTarget) => Promise<void>;
+  targets: ShareTarget[];
 }) => {
   const { t } = useI18n();
+  const hasTargets = targets.length > 0;
 
   return (
     <Dialog size="small" onCloseRequest={handleClose} title={false}>
@@ -36,22 +47,52 @@ const ShareDialogInner = ({
           {t("exportDialog.link_details")}
         </div>
         <div className="ShareDialog__picker__button">
-          <FilledButton
-            size="large"
-            label={t("exportDialog.link_button")}
-            icon={LinkIcon}
-            onClick={async () => {
-              await onCreateShareLink();
-              handleClose();
-            }}
-          />
+          {hasTargets ? (
+            <div className="ShareDialog__picker__targets">
+              {targets.map((target) => (
+                <FilledButton
+                  key={`${target.type}-${target.id}`}
+                  size="large"
+                  label={target.label}
+                  icon={LinkIcon}
+                  fullWidth
+                  variant={
+                    target.type === "drawing" ? "filled" : "outlined"
+                  }
+                  className="ShareDialog__target-button"
+                  onClick={async () => {
+                    await onCreateShareLink(target);
+                    handleClose();
+                  }}
+                >
+                  <div className="ShareDialog__target-content">
+                    <span className="ShareDialog__target-title">
+                      {target.label}
+                    </span>
+                    {target.subtitle && (
+                      <span className="ShareDialog__target-meta">
+                        {target.subtitle}
+                      </span>
+                    )}
+                  </div>
+                </FilledButton>
+              ))}
+            </div>
+          ) : (
+            <div className="ShareDialog__picker__empty">
+              No drawings available to share yet.
+            </div>
+          )}
         </div>
       </div>
     </Dialog>
   );
 };
 
-export const ShareDialog = ({ onCreateShareLink }: ShareDialogProps) => {
+export const ShareDialog = ({
+  onCreateShareLink,
+  targets,
+}: ShareDialogProps) => {
   const [shareDialogState, setShareDialogState] = useAtom(shareDialogStateAtom);
   const { openDialog } = useUIAppState();
 
@@ -69,6 +110,7 @@ export const ShareDialog = ({ onCreateShareLink }: ShareDialogProps) => {
     <ShareDialogInner
       handleClose={() => setShareDialogState({ isOpen: false })}
       onCreateShareLink={onCreateShareLink}
+      targets={targets}
     />
   );
 };

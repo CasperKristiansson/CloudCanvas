@@ -49,6 +49,14 @@ export default defineConfig({
   },
   //@ts-ignore
   test: {
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/cypress/**",
+      "**/.{idea,git,cache,output,temp}/**",
+      "**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tailwind,playwright}.config.*",
+      "**/excalidraw-app/e2e/**",
+    ],
     // Since hooks are running in stack in v2, which means all hooks run serially whereas
     // we need to run them in parallel
     sequence: {

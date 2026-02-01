@@ -54,7 +54,7 @@ Build a hosted Excalidraw-based app that keeps the editor UI ~99% identical, rep
 ## Data Model (DynamoDB)
 Single-table design for scalability and simplicity.
 
-### Table: `excalidraw_cloud`
+### Table: `cloudcanvas_cloud`
 Partition key: `pk` (string)
 Sort key: `sk` (string)
 
@@ -86,8 +86,8 @@ Entities:
 Search scope: per user. Use prefix search on normalized title; add tag filters. No full-text search initially.
 
 ## Storage (S3)
-- Bucket for drawings JSON (and thumbnails if needed): `excalidraw-drawings`.
-- Bucket for image assets: `excalidraw-assets`.
+- Bucket for drawings JSON (and thumbnails if needed): `cloudcanvas-drawings`.
+- Bucket for image assets: `cloudcanvas-assets`.
 - Objects are keyed by `userId/drawingId/...` and are private. Access via signed URLs.
 
 ## Limits & Safety (DDOS/abuse protection)
@@ -196,4 +196,3 @@ Use existing repo tooling.
 - Do we want share link expiration by default?
 - Which backend runtime is preferred (Lambda vs ECS) given existing infra patterns?
 - Should we allow public users to view shared drawings without rate-limit friction?
-

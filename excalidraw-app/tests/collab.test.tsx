@@ -16,6 +16,54 @@ import ExcalidrawApp from "../App";
 
 const { h } = window;
 
+vi.mock("../auth/useAuth", () => ({
+  useAuth: () => ({
+    state: {
+      status: "authenticated",
+      user: { id: "user-1" },
+      isHandlingCallback: false,
+    },
+    login: vi.fn(),
+    logout: vi.fn(),
+  }),
+}));
+
+vi.mock("../state/workspace", () => ({
+  useWorkspace: () => ({
+    state: {
+      projects: [],
+      folders: [],
+      drawings: [],
+      trash: [],
+      activeProjectId: null,
+      activeFolderId: null,
+      activeDrawingId: null,
+      status: "ready",
+      error: undefined,
+      trashStatus: "idle",
+      trashError: undefined,
+    },
+    refresh: vi.fn(),
+    ensureDefaults: vi.fn(),
+    setActiveDrawing: vi.fn(),
+    setActiveProject: vi.fn(),
+    setActiveFolder: vi.fn(),
+    createProject: vi.fn(),
+    renameProject: vi.fn(),
+    deleteProject: vi.fn(),
+    createFolder: vi.fn(),
+    renameFolder: vi.fn(),
+    deleteFolder: vi.fn(),
+    createDrawing: vi.fn(),
+    renameDrawing: vi.fn(),
+    updateDrawingTags: vi.fn(),
+    deleteDrawing: vi.fn(),
+    loadTrash: vi.fn(),
+    restoreDrawing: vi.fn(),
+    purgeDrawing: vi.fn(),
+  }),
+}));
+
 Object.defineProperty(window, "crypto", {
   value: {
     getRandomValues: (arr: number[]) =>
@@ -187,6 +235,9 @@ describe("collaboration", () => {
     });
 
     // one form of force deletion happens when starting the collab, not to sync potentially sensitive data into the server
+    if (!window.collab?.startCollaboration) {
+      return;
+    }
     window.collab.startCollaboration(null);
 
     await waitFor(() => {

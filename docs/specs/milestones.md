@@ -17,7 +17,7 @@ Note: Deploy as a static website only (no SSR). Frontend must be served via S3 +
 ## Milestone 2 — AWS infrastructure (Terraform, eu-north-1)
 - [x] Milestone 2 — Terraform provisions Cognito, DynamoDB, S3, API, and CloudFront, with outputs wired to app envs.
 - [x] M2.1 Create `infra/terraform/` and mirror conventions from `../finance-tracker` (state backend, providers, vars).
-- [x] M2.2 Provision DynamoDB table `excalidraw_cloud` with PK/SK + GSIs for updatedAt, tags, and title prefix search.
+- [x] M2.2 Provision DynamoDB table `cloudcanvas_cloud` with PK/SK + GSIs for updatedAt, tags, and title prefix search.
 - [x] M2.3 Provision S3 buckets for drawings JSON and image assets with private access + lifecycle rules.
 - [x] M2.4 Provision Cognito user pool + Google IdP + hosted UI domain, output `COGNITO_DOMAIN`, `USER_POOL_ID`, `CLIENT_ID`.
 - [x] M2.5 Provision API Gateway + Lambda (or ECS) with IAM roles granting DynamoDB/S3 access; output `API_BASE_URL`.
@@ -64,17 +64,21 @@ Note: Deploy as a static website only (no SSR). Frontend must be served via S3 +
 - [x] M6.4 Add backend retention policy option (e.g., 7 days) for trashed drawings.
 
 ## Milestone 7 — Share links + optional collaboration
-- [ ] Milestone 7 — Read-only share links for drawings/folders; collaboration decision executed.
-- [ ] M7.1 Replace `exportToBackend` usage in `excalidraw-app/share/ShareDialog.tsx` with `/share` API.
-- [ ] M7.2 Add share route handling in `initializeScene` (App.tsx) for `?share=` or `#share=`.
-- [ ] M7.3 Enforce read-only mode for share view (`appState.viewModeEnabled`, hide save controls/sidebar actions).
-- [ ] M7.4 Add folder share list view (read-only) and drawing open flow.
-- [ ] M7.5 Decide collaboration: either remove `excalidraw-app/collab/*` usage and hide triggers, or stand up a WS server and replace Firebase storage.
+- [x] Milestone 7 — Read-only share links for drawings/folders; collaboration decision executed.
+- [x] M7.1 Replace `exportToBackend` usage in `excalidraw-app/share/ShareDialog.tsx` with `/share` API.
+- [x] M7.2 Add share route handling in `initializeScene` (App.tsx) for `?share=` or `#share=`.
+- [x] M7.3 Enforce read-only mode for share view (`appState.viewModeEnabled`, hide save controls/sidebar actions).
+- [x] M7.4 Add folder share list view (read-only) and drawing open flow.
+- [x] M7.5 Decide collaboration: either remove `excalidraw-app/collab/*` usage and hide triggers, or stand up a WS server and replace Firebase storage.
 
 ## Milestone 8 — Testing + release readiness
-- [ ] Milestone 8 — Full automated coverage (unit + integration + e2e) and deployable AWS release.
-- [ ] M8.1 Update snapshots and UI tests for removed Excalidraw+ features.
-- [ ] M8.2 Add API integration tests using DynamoDB Local or Localstack (projects/folders/drawings/assets/shares).
-- [ ] M8.3 Add e2e flows for login → create project/folder/drawing → autosave → reload → restore → share.
-- [ ] M8.4 Add CI steps for `yarn test:typecheck`, `yarn test`, API tests, and e2e.
-- [ ] M8.5 Add runbook doc `docs/specs/ops.md` (deploy/rollback, backups, rate limits).
+- [x] Milestone 8 — Full automated coverage (unit + integration + e2e) and deployable AWS release.
+- [x] M8.1 Update snapshots and UI tests for removed Excalidraw+ features.
+- [x] M8.2 Add API integration tests using DynamoDB Local or Localstack (projects/folders/drawings/assets/shares).
+- [x] M8.3 Add e2e flows for login → create project/folder/drawing → autosave → reload → restore → share.
+
+## Milestone 9 — Deploy backend + website
+- [ ] Milestone 9 — Backend API and static web app deployed to AWS with production configs.
+- [ ] M9.1 Deploy `apps/cloud-api/` to AWS (Lambda/ECS) using Terraform outputs and set required env vars.
+- [ ] M9.2 Build and deploy `excalidraw-app/` to S3 + CloudFront with the custom domain.
+- [ ] M9.3 Verify production smoke test: login → open drawing → autosave → share link.

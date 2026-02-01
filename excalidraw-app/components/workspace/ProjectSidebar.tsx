@@ -152,7 +152,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           onClick={() => workspace.setActiveDrawing(drawing.id)}
         >
           <span className="cloudcanvas-sidebar__icon">
-            <FileIcon />
+            {FileIcon}
           </span>
           <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
           <button
@@ -166,7 +166,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
               });
             }}
           >
-            <DotsIcon />
+            {DotsIcon}
           </button>
           <button
             className="cloudcanvas-sidebar__action"
@@ -179,7 +179,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
               });
             }}
           >
-            <TrashIcon />
+            {TrashIcon}
           </button>
         </div>
       ));
@@ -199,7 +199,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
             onClick={() => workspace.setActiveFolder(folderItem.id)}
           >
             <span className="cloudcanvas-sidebar__icon">
-              <FolderIcon />
+              {FolderIcon}
             </span>
             <span className="cloudcanvas-sidebar__label">{folderItem.name}</span>
             <button
@@ -213,7 +213,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 });
               }}
             >
-              <PlusIcon />
+              {PlusIcon}
             </button>
             <button
               className="cloudcanvas-sidebar__action"
@@ -226,7 +226,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 });
               }}
             >
-              <FileIcon />
+              {FileIcon}
             </button>
             <button
               className="cloudcanvas-sidebar__action"
@@ -239,7 +239,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 });
               }}
             >
-              <DotsIcon />
+              {DotsIcon}
             </button>
             <button
               className="cloudcanvas-sidebar__action"
@@ -252,7 +252,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 });
               }}
             >
-              <TrashIcon />
+              {TrashIcon}
             </button>
           </div>
           <div className="cloudcanvas-sidebar__tree">
@@ -307,7 +307,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
         }}
       >
         <span className="cloudcanvas-sidebar__icon">
-          <FileIcon />
+          {FileIcon}
         </span>
         <div className="cloudcanvas-sidebar__label-group">
           <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
@@ -339,7 +339,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
         className="cloudcanvas-sidebar__row cloudcanvas-sidebar__row--trash"
       >
         <span className="cloudcanvas-sidebar__icon">
-          <FileIcon />
+          {FileIcon}
         </span>
         <div className="cloudcanvas-sidebar__label-group">
           <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
@@ -351,7 +351,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           className="cloudcanvas-sidebar__action"
           onClick={() => void workspace.restoreDrawing(drawing.id)}
         >
-          <HistoryIcon />
+          {HistoryIcon}
         </button>
         <button
           className="cloudcanvas-sidebar__action"
@@ -363,7 +363,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
             })
           }
         >
-          <TrashIcon />
+          {TrashIcon}
         </button>
       </div>
     ));
@@ -397,9 +397,11 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
         <div className="cloudcanvas-sidebar__header-actions">
           <button
             className="cloudcanvas-sidebar__icon-button"
+            aria-label="Create project"
+            data-testid="workspace-create-project"
             onClick={() => setModal({ type: "createProject" })}
           >
-            <PlusIcon />
+            {PlusIcon}
           </button>
           <button
             className="cloudcanvas-sidebar__import"
@@ -425,7 +427,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           }`}
           onClick={() => setView("trash")}
         >
-          <TrashIcon />
+          {TrashIcon}
           Trash
         </button>
       </div>
@@ -434,7 +436,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
         <div className="cloudcanvas-sidebar__search">
           <label className="cloudcanvas-sidebar__search-field">
             <span className="cloudcanvas-sidebar__search-icon">
-              <SearchIcon />
+              {SearchIcon}
             </span>
             <input
               type="search"
@@ -448,7 +450,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 className="cloudcanvas-sidebar__clear"
                 onClick={() => setSearchQuery("")}
               >
-                <CloseIcon />
+                {CloseIcon}
               </button>
             )}
           </label>
@@ -466,7 +468,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 className="cloudcanvas-sidebar__clear"
                 onClick={() => setSearchTag("")}
               >
-                <CloseIcon />
+                {CloseIcon}
               </button>
             )}
           </label>
@@ -528,7 +530,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                         });
                       }}
                     >
-                      <FolderIcon />
+                      {FolderIcon}
                     </button>
                     <button
                       className="cloudcanvas-sidebar__icon-button"
@@ -540,7 +542,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                         });
                       }}
                     >
-                      <FileIcon />
+                      {FileIcon}
                     </button>
                     <button
                       className="cloudcanvas-sidebar__icon-button"
@@ -553,7 +555,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                         });
                       }}
                     >
-                      <DotsIcon />
+                      {DotsIcon}
                     </button>
                     <button
                       className="cloudcanvas-sidebar__icon-button"
@@ -566,7 +568,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                         });
                       }}
                     >
-                      <TrashIcon />
+                      {TrashIcon}
                     </button>
                   </div>
                 </div>
@@ -610,7 +612,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                   }
                 >
                   #{tag}
-                  <CloseIcon />
+                  {CloseIcon}
                 </button>
               ))}
               {activeDrawing.tags.length === 0 && (

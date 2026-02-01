@@ -53,7 +53,7 @@ export const AppMainMenu: React.FC<{
         <MainMenu.ItemCustom>
           <div className="cloudcanvas-user">
             <span className="cloudcanvas-user__icon">
-              <UsersIcon />
+              {UsersIcon}
             </span>
             <div className="cloudcanvas-user__meta">
               <span className="cloudcanvas-user__name">

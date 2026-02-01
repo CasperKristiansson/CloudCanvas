@@ -1,15 +1,17 @@
-import { MIME_TYPES } from "@excalidraw/common";
+import { MIME_TYPES, toBrandedType } from "@excalidraw/common";
+import { isSupportedImageFileType } from "@excalidraw/excalidraw/data/blob";
 
 import type {
   BinaryFileData,
   BinaryFiles,
+  DataURL,
 } from "@excalidraw/excalidraw/types";
-import type { FileId, ExcalidrawElement } from "@excalidraw/element/types";
+import type { FileId } from "@excalidraw/element/types";
 
 import { FileManager } from "./FileManager";
 import { cloudApi } from "./cloudApi";
 
-const dataUrlToBlob = (dataUrl: string) => {
+const dataUrlToBlob = (dataUrl: DataURL) => {
   const [header, data] = dataUrl.split(",");
   const match = header.match(/data:(.*);base64/);
   const mimeType = match?.[1] || "application/octet-stream";
@@ -22,14 +24,27 @@ const dataUrlToBlob = (dataUrl: string) => {
 };
 
 const blobToDataUrl = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
+  new Promise<DataURL>((resolve, reject) => {
     const reader = new FileReader();
     reader.onloadend = () => {
-      resolve(reader.result as string);
+      resolve(toBrandedType<DataURL>(reader.result as string));
     };
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
+
+const resolveMimeType = (
+  contentType?: string | null,
+  blobType?: string | null,
+): BinaryFileData["mimeType"] => {
+  if (contentType && isSupportedImageFileType(contentType)) {
+    return contentType as BinaryFileData["mimeType"];
+  }
+  if (blobType && isSupportedImageFileType(blobType)) {
+    return blobType as BinaryFileData["mimeType"];
+  }
+  return MIME_TYPES.binary;
+};
 
 export class S3FileManager extends FileManager {
   private getDrawingId: () => string | null;
@@ -50,10 +65,11 @@ export class S3FileManager extends FileManager {
               }
               const blob = await response.blob();
               const dataURL = await blobToDataUrl(blob);
+              const mimeType = resolveMimeType(asset.contentType, blob.type);
               loadedFiles.push({
                 id: fileId,
                 dataURL,
-                mimeType: asset.contentType || blob.type || MIME_TYPES.png,
+                mimeType,
                 created: Date.now(),
                 lastRetrieved: Date.now(),
               });
@@ -118,7 +134,4 @@ export class S3FileManager extends FileManager {
     });
     return { loadedFiles, erroredFiles };
   }
-
-  shouldPreventUnload = (elements: readonly ExcalidrawElement[]) =>
-    super.shouldPreventUnload(elements);
 }

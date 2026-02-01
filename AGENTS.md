@@ -33,3 +33,5 @@ yarn fix             # Auto-fix formatting and linting issues
 - Import/export must remain supported.
 - Offline mode is not required.
 - Prefer minimal UI additions; avoid dashboard bloat.
+- Use Node 20.20.0 via nvm when running tests (`nvm use 20`).
+- Git remotes: `origin` = our fork, `upstream` = original Excalidraw. We’ve added our own cloud/auth/storage layer for this project, and we want to keep changes easy to rebase so we can periodically pull the latest upstream code.

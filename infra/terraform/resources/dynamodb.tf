@@ -1,5 +1,5 @@
 resource "aws_dynamodb_table" "cloud" {
-  name         = "excalidraw_cloud"
+  name         = "cloudcanvas_cloud"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "pk"
   range_key    = "sk"

@@ -32,7 +32,11 @@ export class S3Store {
   private assetsBucket;
 
   constructor(config: CloudApiConfig) {
-    this.client = new S3Client({ region: config.region });
+    this.client = new S3Client({
+      region: config.region,
+      endpoint: config.s3Endpoint,
+      forcePathStyle: config.s3ForcePathStyle,
+    });
     this.drawingsBucket = config.drawingsBucket;
     this.assetsBucket = config.assetsBucket;
   }

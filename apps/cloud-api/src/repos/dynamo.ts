@@ -26,6 +26,9 @@ export const createDynamoClient = (config: CloudApiConfig): DynamoDocClient => {
   const clientConfig: DynamoDBClientConfig = {
     region: config.region,
   };
+  if (config.dynamoEndpoint) {
+    clientConfig.endpoint = config.dynamoEndpoint;
+  }
   const client = new DynamoDBClient(clientConfig);
   return DynamoDBDocumentClient.from(client, {
     marshallOptions: {

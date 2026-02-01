@@ -6,6 +6,9 @@ export type CloudApiConfig = {
   cognitoUserPoolId?: string;
   cognitoClientId?: string;
   trashRetentionDays?: number;
+  dynamoEndpoint?: string;
+  s3Endpoint?: string;
+  s3ForcePathStyle?: boolean;
 };
 
 const requireEnv = (key: string): string => {
@@ -28,6 +31,20 @@ const optionalNumber = (key: string): number | undefined => {
   return value;
 };
 
+const optionalBoolean = (key: string): boolean | undefined => {
+  const raw = process.env[key];
+  if (!raw) {
+    return undefined;
+  }
+  if (raw === "true" || raw === "1") {
+    return true;
+  }
+  if (raw === "false" || raw === "0") {
+    return false;
+  }
+  return undefined;
+};
+
 export const loadConfig = (): CloudApiConfig => ({
   tableName: requireEnv("DYNAMODB_TABLE"),
   drawingsBucket: requireEnv("DRAWINGS_BUCKET"),
@@ -39,4 +56,7 @@ export const loadConfig = (): CloudApiConfig => ({
   cognitoUserPoolId: process.env.COGNITO_USER_POOL_ID,
   cognitoClientId: process.env.COGNITO_CLIENT_ID,
   trashRetentionDays: optionalNumber("TRASH_RETENTION_DAYS"),
+  dynamoEndpoint: process.env.DYNAMODB_ENDPOINT,
+  s3Endpoint: process.env.S3_ENDPOINT,
+  s3ForcePathStyle: optionalBoolean("S3_FORCE_PATH_STYLE"),
 });

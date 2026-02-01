@@ -27,7 +27,7 @@ import {
   isDevEnv,
 } from "@excalidraw/common";
 import polyfill from "@excalidraw/excalidraw/polyfill";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadFromBlob } from "@excalidraw/excalidraw/data/blob";
 import { loadFromJSON } from "@excalidraw/excalidraw/data/json";
 import { useCallbackRefState } from "@excalidraw/excalidraw/hooks/useCallbackRefState";
@@ -104,7 +104,11 @@ import {
   localStorageQuotaExceededAtom,
 } from "./data/LocalData";
 import { isBrowserStorageStateNewer } from "./data/tabSync";
-import { ShareDialog, shareDialogStateAtom } from "./share/ShareDialog";
+import {
+  ShareDialog,
+  shareDialogStateAtom,
+  type ShareTarget,
+} from "./share/ShareDialog";
 import { ShareView } from "./share/ShareView";
 import { useHandleAppTheme } from "./useHandleAppTheme";
 import { getPreferredLanguage } from "./app-language/language-detector";
@@ -263,7 +267,10 @@ const initializeScene = async (opts: {
                 shareLinkData.drawingId,
               )
             : await cloudApi.getShare(shareLinkData.shareId);
-          let sharedDrawings = response.drawings;
+          let sharedDrawings =
+            "drawings" in response ? response.drawings : undefined;
+          let shareDrawing = response.drawing;
+          let shareContent = response.content;
           if (
             shareLinkData.drawingId &&
             response.share.targetType !== "drawing"
@@ -273,21 +280,37 @@ const initializeScene = async (opts: {
             );
             sharedDrawings = listResponse.drawings;
           }
+          const fallbackDrawingId =
+            shareLinkData.drawingId ??
+            shareDrawing?.id ??
+            sharedDrawings?.[0]?.id ??
+            null;
+          if (
+            !shareContent &&
+            fallbackDrawingId &&
+            response.share.targetType !== "drawing"
+          ) {
+            const drawingResponse = await cloudApi.getShareDrawing(
+              shareLinkData.shareId,
+              fallbackDrawingId,
+            );
+            shareDrawing = drawingResponse.drawing;
+            shareContent = drawingResponse.content;
+          }
           shareScene = {
             shareId: shareLinkData.shareId,
             targetType: response.share.targetType,
             drawings:
               sharedDrawings ??
-              (response.drawing ? [response.drawing] : undefined),
-            drawing: response.drawing,
-            drawingId:
-              shareLinkData.drawingId ?? response.drawing?.id ?? null,
+              (shareDrawing ? [shareDrawing] : undefined),
+            drawing: shareDrawing,
+            drawingId: fallbackDrawingId,
           };
-          if (response.content) {
+          if (shareContent) {
             const parsed =
-              typeof response.content === "string"
-                ? JSON.parse(response.content)
-                : response.content;
+              typeof shareContent === "string"
+                ? JSON.parse(shareContent)
+                : shareContent;
             const data = parsed as RestoredDataState;
             scene = {
               elements: bumpElementVersions(
@@ -614,6 +637,9 @@ const ExcalidrawWrapper = () => {
       }
 
       if (data.isExternalScene) {
+        if (!data.key) {
+          return;
+        }
         loadFilesFromFirebase(
           `${FIREBASE_STORAGE_PREFIXES.shareLinkFiles}/${data.id}`,
           data.key,
@@ -948,18 +974,29 @@ const ExcalidrawWrapper = () => {
     null,
   );
 
-  const createShareLink = async () => {
-    const drawingId = workspace.state.activeDrawingId;
-    if (!drawingId) {
-      throw new Error("Select a drawing before sharing.");
+  const createShareLink = async (target: ShareTarget) => {
+    if (!target?.id) {
+      throw new Error("Select a drawing or folder before sharing.");
     }
     cloudDataRef.current?.flushSave();
     const { share } = await cloudApi.createShare({
-      targetType: "drawing",
-      targetId: drawingId,
+      targetType: target.type,
+      targetId: target.id,
     });
     const url = new URL(window.location.origin + window.location.pathname);
     url.searchParams.set("share", share.id);
+    if (target.type !== "drawing") {
+      const activeDrawing = workspace.state.drawings.find(
+        (drawing) => drawing.id === workspace.state.activeDrawingId,
+      );
+      const isRelevant =
+        target.type === "folder"
+          ? activeDrawing?.folderId === target.id
+          : activeDrawing?.projectId === target.id;
+      if (activeDrawing && isRelevant) {
+        url.searchParams.set("drawing", activeDrawing.id);
+      }
+    }
     setLatestShareableLink(url.toString());
   };
 
@@ -971,7 +1008,13 @@ const ExcalidrawWrapper = () => {
     if (exportedElements.length === 0) {
       throw new Error(t("alerts.cannotExportEmptyCanvas"));
     }
-    await createShareLink();
+    const drawingTarget = shareTargets.find(
+      (target) => target.type === "drawing",
+    );
+    if (!drawingTarget) {
+      throw new Error("Select a drawing before sharing.");
+    }
+    await createShareLink(drawingTarget);
   };
 
   const renderCustomStats = (
@@ -988,6 +1031,38 @@ const ExcalidrawWrapper = () => {
   };
 
   const localStorageQuotaExceeded = useAtomValue(localStorageQuotaExceededAtom);
+
+  const shareTargets = useMemo<ShareTarget[]>(() => {
+    const targets: ShareTarget[] = [];
+    const activeDrawing = workspace.state.drawings.find(
+      (drawing) => drawing.id === workspace.state.activeDrawingId,
+    );
+    if (activeDrawing) {
+      targets.push({
+        type: "drawing",
+        id: activeDrawing.id,
+        label: "Share drawing",
+        subtitle: activeDrawing.title || "Untitled",
+      });
+    }
+    const activeFolder = workspace.state.folders.find(
+      (folder) => folder.id === workspace.state.activeFolderId,
+    );
+    if (activeFolder) {
+      targets.push({
+        type: "folder",
+        id: activeFolder.id,
+        label: "Share folder",
+        subtitle: activeFolder.name,
+      });
+    }
+    return targets;
+  }, [
+    workspace.state.activeDrawingId,
+    workspace.state.activeFolderId,
+    workspace.state.drawings,
+    workspace.state.folders,
+  ]);
 
   const onImportDrawing = useCallback(async () => {
     if (!excalidrawAPI || !workspace.state.activeProjectId) {
@@ -1193,9 +1268,10 @@ const ExcalidrawWrapper = () => {
         )}
         {!isPublicView && (
           <ShareDialog
-            onCreateShareLink={async () => {
+            targets={shareTargets}
+            onCreateShareLink={async (target) => {
               try {
-                await createShareLink();
+                await createShareLink(target);
               } catch (error: any) {
                 setErrorMessage(error.message);
               }
@@ -1236,7 +1312,6 @@ const ExcalidrawWrapper = () => {
                 "publish",
                 "snapshot",
                 "url",
-                "collaborate",
                 "invite",
               ],
               perform: async () => {
