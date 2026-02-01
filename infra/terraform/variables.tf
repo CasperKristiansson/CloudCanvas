@@ -27,12 +27,6 @@ variable "api_subdomain" {
   default     = "cloudcanvas-api"
 }
 
-variable "cognito_domain_prefix" {
-  description = "Cognito hosted UI domain prefix"
-  type        = string
-  default     = "cloudcanvas"
-}
-
 variable "google_oauth_client_id" {
   description = "Google OAuth client ID for Cognito"
   type        = string

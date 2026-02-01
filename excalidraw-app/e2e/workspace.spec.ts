@@ -426,6 +426,7 @@ test("login, create, autosave, reload, restore, share", async ({ page, context }
     });
     document.dispatchEvent(new Event("visibilitychange"));
   });
+  await page.locator('label[title="Workspace"]').click();
   await expect(page.locator(".cloudcanvas-sidebar")).toBeVisible();
   await expect(
     page.locator(".cloudcanvas-sidebar__row--project", {

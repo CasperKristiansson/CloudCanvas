@@ -10,6 +10,7 @@ import {
   searchIcon,
   historyIcon,
 } from "@excalidraw/excalidraw/components/icons";
+import { Sidebar } from "@excalidraw/excalidraw";
 
 import { cloudApi, type Drawing } from "../../data/cloudApi";
 import { useWorkspace } from "../../state/workspace";
@@ -20,6 +21,8 @@ const FileIcon = file;
 const FolderIcon = LoadIcon;
 const SearchIcon = searchIcon;
 const HistoryIcon = historyIcon;
+
+export const CLOUDCANVAS_SIDEBAR_NAME = "cloudcanvas";
 
 type ModalState =
   | { type: "createProject" }
@@ -388,422 +391,427 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
   };
 
   return (
-    <aside className="cloudcanvas-sidebar">
-      <div className="cloudcanvas-sidebar__header">
-        <div>
-          <span className="cloudcanvas-sidebar__eyebrow">Workspace</span>
-          <h3>Projects</h3>
-        </div>
-        <div className="cloudcanvas-sidebar__header-actions">
-          <button
-            className="cloudcanvas-sidebar__icon-button"
-            aria-label="Create project"
-            data-testid="workspace-create-project"
-            onClick={() => setModal({ type: "createProject" })}
-          >
-            {PlusIcon}
-          </button>
-          <button
-            className="cloudcanvas-sidebar__import"
-            onClick={onImportDrawing}
-          >
-            Import
-          </button>
-        </div>
-      </div>
-
-      <div className="cloudcanvas-sidebar__tabs">
-        <button
-          className={`cloudcanvas-sidebar__tab ${
-            view === "workspace" ? "is-active" : ""
-          }`}
-          onClick={() => setView("workspace")}
-        >
-          Workspace
-        </button>
-        <button
-          className={`cloudcanvas-sidebar__tab ${
-            view === "trash" ? "is-active" : ""
-          }`}
-          onClick={() => setView("trash")}
-        >
-          {TrashIcon}
-          Trash
-        </button>
-      </div>
-
-      {view === "workspace" && (
-        <div className="cloudcanvas-sidebar__search">
-          <label className="cloudcanvas-sidebar__search-field">
-            <span className="cloudcanvas-sidebar__search-icon">
-              {SearchIcon}
-            </span>
-            <input
-              type="search"
-              placeholder="Search drawings"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="cloudcanvas-sidebar__clear"
-                onClick={() => setSearchQuery("")}
-              >
-                {CloseIcon}
-              </button>
-            )}
-          </label>
-          <label className="cloudcanvas-sidebar__search-field">
-            <span className="cloudcanvas-sidebar__search-prefix">#</span>
-            <input
-              type="text"
-              placeholder="Filter by tag"
-              value={searchTag}
-              onChange={(event) => setSearchTag(event.target.value)}
-            />
-            {searchTag && (
-              <button
-                type="button"
-                className="cloudcanvas-sidebar__clear"
-                onClick={() => setSearchTag("")}
-              >
-                {CloseIcon}
-              </button>
-            )}
-          </label>
-          {knownTags.length > 0 && (
-            <div className="cloudcanvas-sidebar__tag-suggestions">
-              {knownTags.map((tag) => (
-                <button
-                  type="button"
-                  key={tag}
-                  className={`cloudcanvas-sidebar__tag-chip ${
-                    tag === searchTag ? "is-active" : ""
-                  }`}
-                  onClick={() =>
-                    setSearchTag((current) => (current === tag ? "" : tag))
-                  }
-                >
-                  #{tag}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="cloudcanvas-sidebar__list">
-        {view === "trash" && renderTrashList()}
-        {view === "workspace" && isSearchActive && renderSearchResults()}
-        {view === "workspace" && !isSearchActive && (
-          <>
-            {state.status === "loading" && (
-              <div className="cloudcanvas-sidebar__row">
-                Loading workspace...
-              </div>
-            )}
-            {state.status === "error" && (
-              <div className="cloudcanvas-sidebar__row">
-                Failed to load workspace.
-              </div>
-            )}
-            {state.projects.map((project) => (
-              <div key={project.id} className="cloudcanvas-sidebar__project">
-                <div
-                  className={`cloudcanvas-sidebar__row cloudcanvas-sidebar__row--project ${
-                    project.id === state.activeProjectId ? "is-active" : ""
-                  }`}
-                  onClick={() => workspace.setActiveProject(project.id)}
-                >
-                  <span className="cloudcanvas-sidebar__label">
-                    {project.name}
-                  </span>
-                  <div className="cloudcanvas-sidebar__row-actions">
-                    <button
-                      className="cloudcanvas-sidebar__icon-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setModal({
-                          type: "createFolder",
-                          projectId: project.id,
-                        });
-                      }}
-                    >
-                      {FolderIcon}
-                    </button>
-                    <button
-                      className="cloudcanvas-sidebar__icon-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setModal({
-                          type: "createDrawing",
-                          projectId: project.id,
-                        });
-                      }}
-                    >
-                      {FileIcon}
-                    </button>
-                    <button
-                      className="cloudcanvas-sidebar__icon-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setModal({
-                          type: "renameProject",
-                          id: project.id,
-                          name: project.name,
-                        });
-                      }}
-                    >
-                      {DotsIcon}
-                    </button>
-                    <button
-                      className="cloudcanvas-sidebar__icon-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setModal({
-                          type: "deleteProject",
-                          id: project.id,
-                          name: project.name,
-                        });
-                      }}
-                    >
-                      {TrashIcon}
-                    </button>
-                  </div>
-                </div>
-                <div className="cloudcanvas-sidebar__tree">
-                  {renderFolders(project.id, null)}
-                  {renderDrawings(null, project.id)}
-                </div>
-              </div>
-            ))}
-          </>
-        )}
-      </div>
-
-      <div className="cloudcanvas-sidebar__panel">
-        <div className="cloudcanvas-sidebar__panel-header">
-          <span>Tags</span>
-          {activeDrawing && (
-            <span className="cloudcanvas-sidebar__panel-subtitle">
-              {activeDrawing.title}
-            </span>
-          )}
-        </div>
-        {!activeDrawing && (
-          <div className="cloudcanvas-sidebar__row">
-            Select a drawing to manage tags.
+    <Sidebar
+      name={CLOUDCANVAS_SIDEBAR_NAME}
+      className="cloudcanvas-sidebar cloudcanvas-sidebar--left"
+    >
+      <div className="cloudcanvas-sidebar__content">
+        <div className="cloudcanvas-sidebar__header">
+          <div>
+            <span className="cloudcanvas-sidebar__eyebrow">Workspace</span>
+            <h3>Projects</h3>
           </div>
-        )}
-        {activeDrawing && (
-          <>
-            <div className="cloudcanvas-sidebar__tag-list">
-              {activeDrawing.tags.map((tag) => (
+          <div className="cloudcanvas-sidebar__header-actions">
+            <button
+              className="cloudcanvas-sidebar__icon-button"
+              aria-label="Create project"
+              data-testid="workspace-create-project"
+              onClick={() => setModal({ type: "createProject" })}
+            >
+              {PlusIcon}
+            </button>
+            <button
+              className="cloudcanvas-sidebar__import"
+              onClick={onImportDrawing}
+            >
+              Import
+            </button>
+          </div>
+        </div>
+
+        <div className="cloudcanvas-sidebar__tabs">
+          <button
+            className={`cloudcanvas-sidebar__tab ${
+              view === "workspace" ? "is-active" : ""
+            }`}
+            onClick={() => setView("workspace")}
+          >
+            Workspace
+          </button>
+          <button
+            className={`cloudcanvas-sidebar__tab ${
+              view === "trash" ? "is-active" : ""
+            }`}
+            onClick={() => setView("trash")}
+          >
+            {TrashIcon}
+            Trash
+          </button>
+        </div>
+
+        {view === "workspace" && (
+          <div className="cloudcanvas-sidebar__search">
+            <label className="cloudcanvas-sidebar__search-field">
+              <span className="cloudcanvas-sidebar__search-icon">
+                {SearchIcon}
+              </span>
+              <input
+                type="search"
+                placeholder="Search drawings"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+              {searchQuery && (
                 <button
                   type="button"
-                  key={tag}
-                  className="cloudcanvas-sidebar__tag-chip is-closable"
-                  onClick={() =>
-                    void workspace.updateDrawingTags(
-                      activeDrawing.id,
-                      activeDrawing.tags.filter((item) => item !== tag),
-                    )
-                  }
+                  className="cloudcanvas-sidebar__clear"
+                  onClick={() => setSearchQuery("")}
                 >
-                  #{tag}
                   {CloseIcon}
                 </button>
-              ))}
-              {activeDrawing.tags.length === 0 && (
-                <span className="cloudcanvas-sidebar__meta">
-                  No tags added yet.
-                </span>
               )}
-            </div>
-            <form
-              className="cloudcanvas-sidebar__tag-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleTagSubmit();
-              }}
-            >
+            </label>
+            <label className="cloudcanvas-sidebar__search-field">
+              <span className="cloudcanvas-sidebar__search-prefix">#</span>
               <input
                 type="text"
-                placeholder="Add tags (comma separated)"
-                value={tagInput}
-                onChange={(event) => setTagInput(event.target.value)}
+                placeholder="Filter by tag"
+                value={searchTag}
+                onChange={(event) => setSearchTag(event.target.value)}
               />
-              <button type="submit">Add</button>
-            </form>
-          </>
+              {searchTag && (
+                <button
+                  type="button"
+                  className="cloudcanvas-sidebar__clear"
+                  onClick={() => setSearchTag("")}
+                >
+                  {CloseIcon}
+                </button>
+              )}
+            </label>
+            {knownTags.length > 0 && (
+              <div className="cloudcanvas-sidebar__tag-suggestions">
+                {knownTags.map((tag) => (
+                  <button
+                    type="button"
+                    key={tag}
+                    className={`cloudcanvas-sidebar__tag-chip ${
+                      tag === searchTag ? "is-active" : ""
+                    }`}
+                    onClick={() =>
+                      setSearchTag((current) => (current === tag ? "" : tag))
+                    }
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="cloudcanvas-sidebar__list">
+          {view === "trash" && renderTrashList()}
+          {view === "workspace" && isSearchActive && renderSearchResults()}
+          {view === "workspace" && !isSearchActive && (
+            <>
+              {state.status === "loading" && (
+                <div className="cloudcanvas-sidebar__row">
+                  Loading workspace...
+                </div>
+              )}
+              {state.status === "error" && (
+                <div className="cloudcanvas-sidebar__row">
+                  Failed to load workspace.
+                </div>
+              )}
+              {state.projects.map((project) => (
+                <div key={project.id} className="cloudcanvas-sidebar__project">
+                  <div
+                    className={`cloudcanvas-sidebar__row cloudcanvas-sidebar__row--project ${
+                      project.id === state.activeProjectId ? "is-active" : ""
+                    }`}
+                    onClick={() => workspace.setActiveProject(project.id)}
+                  >
+                    <span className="cloudcanvas-sidebar__label">
+                      {project.name}
+                    </span>
+                    <div className="cloudcanvas-sidebar__row-actions">
+                      <button
+                        className="cloudcanvas-sidebar__icon-button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setModal({
+                            type: "createFolder",
+                            projectId: project.id,
+                          });
+                        }}
+                      >
+                        {FolderIcon}
+                      </button>
+                      <button
+                        className="cloudcanvas-sidebar__icon-button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setModal({
+                            type: "createDrawing",
+                            projectId: project.id,
+                          });
+                        }}
+                      >
+                        {FileIcon}
+                      </button>
+                      <button
+                        className="cloudcanvas-sidebar__icon-button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setModal({
+                            type: "renameProject",
+                            id: project.id,
+                            name: project.name,
+                          });
+                        }}
+                      >
+                        {DotsIcon}
+                      </button>
+                      <button
+                        className="cloudcanvas-sidebar__icon-button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setModal({
+                            type: "deleteProject",
+                            id: project.id,
+                            name: project.name,
+                          });
+                        }}
+                      >
+                        {TrashIcon}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="cloudcanvas-sidebar__tree">
+                    {renderFolders(project.id, null)}
+                    {renderDrawings(null, project.id)}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+
+        <div className="cloudcanvas-sidebar__panel">
+          <div className="cloudcanvas-sidebar__panel-header">
+            <span>Tags</span>
+            {activeDrawing && (
+              <span className="cloudcanvas-sidebar__panel-subtitle">
+                {activeDrawing.title}
+              </span>
+            )}
+          </div>
+          {!activeDrawing && (
+            <div className="cloudcanvas-sidebar__row">
+              Select a drawing to manage tags.
+            </div>
+          )}
+          {activeDrawing && (
+            <>
+              <div className="cloudcanvas-sidebar__tag-list">
+                {activeDrawing.tags.map((tag) => (
+                  <button
+                    type="button"
+                    key={tag}
+                    className="cloudcanvas-sidebar__tag-chip is-closable"
+                    onClick={() =>
+                      void workspace.updateDrawingTags(
+                        activeDrawing.id,
+                        activeDrawing.tags.filter((item) => item !== tag),
+                      )
+                    }
+                  >
+                    #{tag}
+                    {CloseIcon}
+                  </button>
+                ))}
+                {activeDrawing.tags.length === 0 && (
+                  <span className="cloudcanvas-sidebar__meta">
+                    No tags added yet.
+                  </span>
+                )}
+              </div>
+              <form
+                className="cloudcanvas-sidebar__tag-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void handleTagSubmit();
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder="Add tags (comma separated)"
+                  value={tagInput}
+                  onChange={(event) => setTagInput(event.target.value)}
+                />
+                <button type="submit">Add</button>
+              </form>
+            </>
+          )}
+        </div>
+
+        {modal?.type === "createProject" && (
+          <WorkspaceModal
+            isOpen
+            title="New project"
+            confirmLabel="Create"
+            placeholder="Project name"
+            onClose={() => setModal(null)}
+            onConfirm={async (value) => {
+              if (!value.trim()) {
+                return;
+              }
+              await workspace.createProject(value.trim());
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "renameProject" && (
+          <WorkspaceModal
+            isOpen
+            title="Rename project"
+            confirmLabel="Save"
+            defaultValue={modal.name}
+            onClose={() => setModal(null)}
+            onConfirm={async (value) => {
+              if (!value.trim()) {
+                return;
+              }
+              await workspace.renameProject(modal.id, value.trim());
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "deleteProject" && (
+          <WorkspaceModal
+            isOpen
+            title="Delete project"
+            description="This will remove the project and its drawings."
+            confirmLabel="Delete"
+            tone="danger"
+            showInput={false}
+            onClose={() => setModal(null)}
+            onConfirm={async () => {
+              await workspace.deleteProject(modal.id);
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "createFolder" && (
+          <WorkspaceModal
+            isOpen
+            title="New folder"
+            confirmLabel="Create"
+            placeholder="Folder name"
+            onClose={() => setModal(null)}
+            onConfirm={async (value) => {
+              if (!value.trim()) {
+                return;
+              }
+              await workspace.createFolder({
+                name: value.trim(),
+                projectId: modal.projectId,
+                parentId: modal.parentId ?? null,
+              });
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "renameFolder" && (
+          <WorkspaceModal
+            isOpen
+            title="Rename folder"
+            confirmLabel="Save"
+            defaultValue={modal.name}
+            onClose={() => setModal(null)}
+            onConfirm={async (value) => {
+              if (!value.trim()) {
+                return;
+              }
+              await workspace.renameFolder(modal.id, value.trim());
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "deleteFolder" && (
+          <WorkspaceModal
+            isOpen
+            title="Delete folder"
+            description="This will remove the folder and its drawings."
+            confirmLabel="Delete"
+            tone="danger"
+            showInput={false}
+            onClose={() => setModal(null)}
+            onConfirm={async () => {
+              await workspace.deleteFolder(modal.id);
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "createDrawing" && (
+          <WorkspaceModal
+            isOpen
+            title="New drawing"
+            confirmLabel="Create"
+            placeholder="Drawing title"
+            onClose={() => setModal(null)}
+            onConfirm={async (value) => {
+              if (!value.trim()) {
+                return;
+              }
+              await workspace.createDrawing({
+                title: value.trim(),
+                projectId: modal.projectId,
+                folderId: modal.folderId ?? null,
+              });
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "renameDrawing" && (
+          <WorkspaceModal
+            isOpen
+            title="Rename drawing"
+            confirmLabel="Save"
+            defaultValue={modal.title}
+            onClose={() => setModal(null)}
+            onConfirm={async (value) => {
+              if (!value.trim()) {
+                return;
+              }
+              await workspace.renameDrawing(modal.id, value.trim());
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "deleteDrawing" && (
+          <WorkspaceModal
+            isOpen
+            title="Delete drawing"
+            description="This will move the drawing to trash."
+            confirmLabel="Delete"
+            tone="danger"
+            showInput={false}
+            onClose={() => setModal(null)}
+            onConfirm={async () => {
+              await workspace.deleteDrawing(modal.id);
+              setModal(null);
+            }}
+          />
+        )}
+        {modal?.type === "purgeDrawing" && (
+          <WorkspaceModal
+            isOpen
+            title="Delete drawing permanently"
+            description="This will permanently remove the drawing. This action cannot be undone."
+            confirmLabel="Delete permanently"
+            tone="danger"
+            showInput={false}
+            onClose={() => setModal(null)}
+            onConfirm={async () => {
+              await workspace.purgeDrawing(modal.id);
+              setModal(null);
+            }}
+          />
         )}
       </div>
-
-      {modal?.type === "createProject" && (
-        <WorkspaceModal
-          isOpen
-          title="New project"
-          confirmLabel="Create"
-          placeholder="Project name"
-          onClose={() => setModal(null)}
-          onConfirm={async (value) => {
-            if (!value.trim()) {
-              return;
-            }
-            await workspace.createProject(value.trim());
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "renameProject" && (
-        <WorkspaceModal
-          isOpen
-          title="Rename project"
-          confirmLabel="Save"
-          defaultValue={modal.name}
-          onClose={() => setModal(null)}
-          onConfirm={async (value) => {
-            if (!value.trim()) {
-              return;
-            }
-            await workspace.renameProject(modal.id, value.trim());
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "deleteProject" && (
-        <WorkspaceModal
-          isOpen
-          title="Delete project"
-          description="This will remove the project and its drawings."
-          confirmLabel="Delete"
-          tone="danger"
-          showInput={false}
-          onClose={() => setModal(null)}
-          onConfirm={async () => {
-            await workspace.deleteProject(modal.id);
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "createFolder" && (
-        <WorkspaceModal
-          isOpen
-          title="New folder"
-          confirmLabel="Create"
-          placeholder="Folder name"
-          onClose={() => setModal(null)}
-          onConfirm={async (value) => {
-            if (!value.trim()) {
-              return;
-            }
-            await workspace.createFolder({
-              name: value.trim(),
-              projectId: modal.projectId,
-              parentId: modal.parentId ?? null,
-            });
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "renameFolder" && (
-        <WorkspaceModal
-          isOpen
-          title="Rename folder"
-          confirmLabel="Save"
-          defaultValue={modal.name}
-          onClose={() => setModal(null)}
-          onConfirm={async (value) => {
-            if (!value.trim()) {
-              return;
-            }
-            await workspace.renameFolder(modal.id, value.trim());
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "deleteFolder" && (
-        <WorkspaceModal
-          isOpen
-          title="Delete folder"
-          description="This will remove the folder and its drawings."
-          confirmLabel="Delete"
-          tone="danger"
-          showInput={false}
-          onClose={() => setModal(null)}
-          onConfirm={async () => {
-            await workspace.deleteFolder(modal.id);
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "createDrawing" && (
-        <WorkspaceModal
-          isOpen
-          title="New drawing"
-          confirmLabel="Create"
-          placeholder="Drawing title"
-          onClose={() => setModal(null)}
-          onConfirm={async (value) => {
-            if (!value.trim()) {
-              return;
-            }
-            await workspace.createDrawing({
-              title: value.trim(),
-              projectId: modal.projectId,
-              folderId: modal.folderId ?? null,
-            });
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "renameDrawing" && (
-        <WorkspaceModal
-          isOpen
-          title="Rename drawing"
-          confirmLabel="Save"
-          defaultValue={modal.title}
-          onClose={() => setModal(null)}
-          onConfirm={async (value) => {
-            if (!value.trim()) {
-              return;
-            }
-            await workspace.renameDrawing(modal.id, value.trim());
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "deleteDrawing" && (
-        <WorkspaceModal
-          isOpen
-          title="Delete drawing"
-          description="This will move the drawing to trash."
-          confirmLabel="Delete"
-          tone="danger"
-          showInput={false}
-          onClose={() => setModal(null)}
-          onConfirm={async () => {
-            await workspace.deleteDrawing(modal.id);
-            setModal(null);
-          }}
-        />
-      )}
-      {modal?.type === "purgeDrawing" && (
-        <WorkspaceModal
-          isOpen
-          title="Delete drawing permanently"
-          description="This will permanently remove the drawing. This action cannot be undone."
-          confirmLabel="Delete permanently"
-          tone="danger"
-          showInput={false}
-          onClose={() => setModal(null)}
-          onConfirm={async () => {
-            await workspace.purgeDrawing(modal.id);
-            setModal(null);
-          }}
-        />
-      )}
-    </aside>
+    </Sidebar>
   );
 };

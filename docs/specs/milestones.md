@@ -79,6 +79,6 @@ Note: Deploy as a static website only (no SSR). Frontend must be served via S3 +
 
 ## Milestone 9 — Deploy backend + website
 - [ ] Milestone 9 — Backend API and static web app deployed to AWS with production configs.
-- [ ] M9.1 Deploy `apps/cloud-api/` to AWS (Lambda/ECS) using Terraform outputs and set required env vars.
-- [ ] M9.2 Build and deploy `excalidraw-app/` to S3 + CloudFront with the custom domain.
+- [x] M9.1 Deploy `apps/cloud-api/` to AWS (Lambda/ECS) using Terraform outputs and set required env vars.
+- [x] M9.2 Build and deploy `excalidraw-app/` to S3 + CloudFront with the custom domain.
 - [ ] M9.3 Verify production smoke test: login → open drawing → autosave → share link.

@@ -18,10 +18,6 @@ variable "api_subdomain" {
   type = string
 }
 
-variable "cognito_domain_prefix" {
-  type = string
-}
-
 variable "google_oauth_client_id" {
   type      = string
   sensitive = true

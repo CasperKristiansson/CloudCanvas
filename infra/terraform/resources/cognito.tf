@@ -8,6 +8,10 @@ resource "aws_cognito_user_pool" "main" {
   })
 }
 
+locals {
+  cognito_custom_domain = "auth.${local.static_site_domain}"
+}
+
 resource "aws_cognito_identity_provider" "google" {
   user_pool_id  = aws_cognito_user_pool.main.id
   provider_name = "Google"
@@ -46,7 +50,52 @@ resource "aws_cognito_user_pool_client" "web" {
   ]
 }
 
+resource "aws_acm_certificate" "cognito_custom_domain" {
+  provider          = aws.us_east_1
+  domain_name       = local.cognito_custom_domain
+  validation_method = "DNS"
+
+  tags = merge(local.common_tags, {
+    Name = "${local.name_prefix}-cognito-custom-domain-cert"
+  })
+}
+
+resource "aws_route53_record" "cognito_custom_domain_validation" {
+  for_each = {
+    for option in aws_acm_certificate.cognito_custom_domain.domain_validation_options : option.domain_name => {
+      name   = option.resource_record_name
+      type   = option.resource_record_type
+      record = option.resource_record_value
+    }
+  }
+
+  name    = each.value.name
+  type    = each.value.type
+  zone_id = data.aws_route53_zone.root.zone_id
+  ttl     = 300
+  records = [each.value.record]
+}
+
+resource "aws_acm_certificate_validation" "cognito_custom_domain" {
+  provider                = aws.us_east_1
+  certificate_arn         = aws_acm_certificate.cognito_custom_domain.arn
+  validation_record_fqdns = [for record in aws_route53_record.cognito_custom_domain_validation : record.fqdn]
+}
+
 resource "aws_cognito_user_pool_domain" "main" {
-  domain       = var.cognito_domain_prefix
-  user_pool_id = aws_cognito_user_pool.main.id
+  domain          = local.cognito_custom_domain
+  certificate_arn = aws_acm_certificate.cognito_custom_domain.arn
+  user_pool_id    = aws_cognito_user_pool.main.id
+
+  depends_on = [aws_acm_certificate_validation.cognito_custom_domain]
+}
+
+resource "aws_route53_record" "cognito_custom_domain" {
+  zone_id = data.aws_route53_zone.root.zone_id
+  name    = local.cognito_custom_domain
+  type    = "CNAME"
+  ttl     = 300
+  records = [aws_cognito_user_pool_domain.main.cloudfront_distribution]
+
+  depends_on = [aws_cognito_user_pool_domain.main]
 }

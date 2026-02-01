@@ -29,16 +29,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             A Google-only workspace for Excalidraw-style thinking, backed by
             AWS. Projects, folders, drawings - all synced automatically.
           </p>
-          <div className="cloudcanvas-login__meta">
-            <div>
-              <span>Eu-north-1</span>
-              <strong>AWS-native storage</strong>
-            </div>
-            <div>
-              <span>Realtime ready</span>
-              <strong>Share links built in</strong>
-            </div>
-          </div>
         </div>
 
         <div className="cloudcanvas-login__card">

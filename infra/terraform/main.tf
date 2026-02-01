@@ -6,7 +6,6 @@ module "resources" {
   root_domain_name       = var.root_domain_name
   app_subdomain          = var.app_subdomain
   api_subdomain          = var.api_subdomain
-  cognito_domain_prefix  = var.cognito_domain_prefix
   google_oauth_client_id = var.google_oauth_client_id
   google_oauth_client_secret = var.google_oauth_client_secret
   frontend_callback_urls = var.frontend_callback_urls

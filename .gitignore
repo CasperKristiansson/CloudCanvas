@@ -29,3 +29,7 @@ meta*.json
 .claude
 .DS_Store
 test-results/
+infra/terraform/terraform.tfvars
+infra/terraform/.terraform/
+infra/terraform/terraform-output.json
+infra/terraform/resources/lambda.zip

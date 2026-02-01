@@ -2,6 +2,7 @@ import {
   Excalidraw,
   TTDDialogTrigger,
   CaptureUpdateAction,
+  Sidebar,
 } from "@excalidraw/excalidraw";
 import { trackEvent } from "@excalidraw/excalidraw/analytics";
 import {
@@ -36,6 +37,7 @@ import { t } from "@excalidraw/excalidraw/i18n";
 import {
   GithubIcon,
   share,
+  sidebarRightIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { isElementLink } from "@excalidraw/element";
 import {
@@ -85,7 +87,10 @@ import { AppMainMenu } from "./components/AppMainMenu";
 import { LoginScreen } from "./components/LoginScreen";
 import { AppWelcomeScreen } from "./components/AppWelcomeScreen";
 import { TopErrorBoundary } from "./components/TopErrorBoundary";
-import { ProjectSidebar } from "./components/workspace/ProjectSidebar";
+import {
+  ProjectSidebar,
+  CLOUDCANVAS_SIDEBAR_NAME,
+} from "./components/workspace/ProjectSidebar";
 
 import { importFromBackend } from "./data";
 
@@ -1030,6 +1035,26 @@ const ExcalidrawWrapper = () => {
     );
   };
 
+  const renderTopLeftUI = useCallback(
+    (isMobile: boolean) => {
+      if (isMobile || !useCloudScene) {
+        return null;
+      }
+
+      return (
+        <div className="cloudcanvas-sidebar-trigger">
+          <Sidebar.Trigger
+            name={CLOUDCANVAS_SIDEBAR_NAME}
+            icon={sidebarRightIcon}
+            title="Workspace"
+            className="default-sidebar-trigger"
+          />
+        </div>
+      );
+    },
+    [useCloudScene],
+  );
+
   const localStorageQuotaExceeded = useAtomValue(localStorageQuotaExceededAtom);
 
   const shareTargets = useMemo<ShareTarget[]>(() => {
@@ -1197,12 +1222,7 @@ const ExcalidrawWrapper = () => {
   }
 
   return (
-    <div
-      style={{ height: "100%" }}
-      className={clsx("excalidraw-app", {
-        "with-sidebar": useCloudScene && !isPublicView,
-      })}
-    >
+    <div style={{ height: "100%" }} className="excalidraw-app">
       <Excalidraw
         excalidrawAPI={excalidrawRefCallback}
         onChange={onChange}
@@ -1224,6 +1244,7 @@ const ExcalidrawWrapper = () => {
         handleKeyboardGlobally={true}
         autoFocus={true}
         theme={editorTheme}
+        renderTopLeftUI={renderTopLeftUI}
         onLinkOpen={(element, event) => {
           if (element.link && isElementLink(element.link)) {
             event.preventDefault();
