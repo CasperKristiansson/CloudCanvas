@@ -463,10 +463,8 @@ test("login, create, autosave, reload, restore, share", async ({ page, context }
   const productRow = page.locator(".cloudcanvas-sidebar__row--project", {
     hasText: "Product",
   });
-  await productRow
-    .locator(".cloudcanvas-sidebar__row-actions button")
-    .nth(1)
-    .click({ force: true });
+  await productRow.click();
+  await page.getByTestId("workspace-create-drawing").click();
   await page.locator(".WorkspaceModal__input").fill("Roadmap");
   await page
     .locator(".WorkspaceModal")

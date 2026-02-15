@@ -6,21 +6,19 @@ import {
   DotsIcon,
   LoadIcon,
   TrashIcon,
-  CloseIcon,
-  searchIcon,
   historyIcon,
+  gridIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { Sidebar } from "@excalidraw/excalidraw";
 
-import { cloudApi, type Drawing } from "../../data/cloudApi";
 import { useWorkspace } from "../../state/workspace";
 import { WorkspaceModal } from "./WorkspaceModal";
 import "./ProjectSidebar.scss";
 
 const FileIcon = file;
 const FolderIcon = LoadIcon;
-const SearchIcon = searchIcon;
 const HistoryIcon = historyIcon;
+const ProjectIcon = gridIcon;
 
 export const CLOUDCANVAS_SIDEBAR_NAME = "cloudcanvas";
 
@@ -48,14 +46,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
   const { state } = workspace;
   const [modal, setModal] = useState<ModalState>(null);
   const [view, setView] = useState<"workspace" | "trash">("workspace");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchTag, setSearchTag] = useState("");
-  const [searchStatus, setSearchStatus] = useState<
-    "idle" | "loading" | "ready" | "error"
-  >("idle");
-  const [searchResults, setSearchResults] = useState<Drawing[]>([]);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [tagInput, setTagInput] = useState("");
 
   const foldersByParent = useMemo(() => {
     const map = new Map<string, typeof state.folders>();
@@ -78,59 +68,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     });
     return map;
   }, [state.drawings]);
-
-  const activeDrawing = useMemo(
-    () => state.drawings.find((item) => item.id === state.activeDrawingId),
-    [state.drawings, state.activeDrawingId],
-  );
-
-  const knownTags = useMemo(() => {
-    const tags = new Set<string>();
-    state.drawings.forEach((drawing) => {
-      drawing.tags.forEach((tag) => tags.add(tag));
-    });
-    return Array.from(tags).sort();
-  }, [state.drawings]);
-
-  const projectNameById = useMemo(
-    () => new Map(state.projects.map((project) => [project.id, project.name])),
-    [state.projects],
-  );
-
-  const isSearchActive =
-    view === "workspace" &&
-    (searchQuery.trim().length > 0 || searchTag.trim().length > 0);
-
-  useEffect(() => {
-    if (view !== "workspace") {
-      return;
-    }
-    const query = searchQuery.trim();
-    const tag = searchTag.trim();
-    if (!query && !tag) {
-      setSearchStatus("idle");
-      setSearchResults([]);
-      setSearchError(null);
-      return;
-    }
-    setSearchStatus("loading");
-    setSearchError(null);
-    const handle = window.setTimeout(async () => {
-      try {
-        const { drawings } = await cloudApi.getDrawings({
-          q: query || undefined,
-          tag: tag || undefined,
-        });
-        setSearchResults(drawings);
-        setSearchStatus("ready");
-      } catch (error) {
-        setSearchStatus("error");
-        setSearchError((error as Error).message);
-      }
-    }, 250);
-
-    return () => window.clearTimeout(handle);
-  }, [searchQuery, searchTag, view]);
 
   useEffect(() => {
     if (view !== "trash") {
@@ -277,51 +214,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     return parsed.toLocaleDateString();
   };
 
-  const renderSearchResults = () => {
-    if (searchStatus === "loading") {
-      return (
-        <div className="cloudcanvas-sidebar__row">Searching drawings...</div>
-      );
-    }
-    if (searchStatus === "error") {
-      return (
-        <div className="cloudcanvas-sidebar__row">
-          Search failed{searchError ? `: ${searchError}` : "."}
-        </div>
-      );
-    }
-    if (searchStatus === "ready" && searchResults.length === 0) {
-      return (
-        <div className="cloudcanvas-sidebar__row">
-          No drawings match this search.
-        </div>
-      );
-    }
-    return searchResults.map((drawing) => (
-      <div
-        key={drawing.id}
-        className={`cloudcanvas-sidebar__row cloudcanvas-sidebar__row--drawing ${
-          drawing.id === state.activeDrawingId ? "is-active" : ""
-        }`}
-        onClick={() => {
-          workspace.setActiveDrawing(drawing.id);
-          setSearchQuery("");
-          setSearchTag("");
-        }}
-      >
-        <span className="cloudcanvas-sidebar__icon">
-          {FileIcon}
-        </span>
-        <div className="cloudcanvas-sidebar__label-group">
-          <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
-          <span className="cloudcanvas-sidebar__meta">
-            {projectNameById.get(drawing.projectId) || "Project"}
-          </span>
-        </div>
-      </div>
-    ));
-  };
-
   const renderTrashList = () => {
     if (state.trashStatus === "loading") {
       return <div className="cloudcanvas-sidebar__row">Loading trash...</div>;
@@ -372,22 +264,16 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     ));
   };
 
-  const handleTagSubmit = async () => {
-    if (!activeDrawing) {
+  const getDefaultProjectId = () =>
+    state.activeProjectId || state.projects[0]?.id || null;
+
+  const handleCreateDrawing = () => {
+    const projectId = getDefaultProjectId();
+    if (!projectId) {
+      setModal({ type: "createProject" });
       return;
     }
-    const parsedTags = tagInput
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => tag.length > 0);
-    if (parsedTags.length === 0) {
-      return;
-    }
-    const nextTags = Array.from(
-      new Set([...activeDrawing.tags, ...parsedTags]),
-    );
-    await workspace.updateDrawingTags(activeDrawing.id, nextTags);
-    setTagInput("");
+    setModal({ type: "createDrawing", projectId });
   };
 
   return (
@@ -401,22 +287,33 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
             <span className="cloudcanvas-sidebar__eyebrow">Workspace</span>
             <h3>Projects</h3>
           </div>
-          <div className="cloudcanvas-sidebar__header-actions">
-            <button
-              className="cloudcanvas-sidebar__icon-button"
-              aria-label="Create project"
-              data-testid="workspace-create-project"
-              onClick={() => setModal({ type: "createProject" })}
-            >
-              {PlusIcon}
-            </button>
-            <button
-              className="cloudcanvas-sidebar__import"
-              onClick={onImportDrawing}
-            >
-              Import
-            </button>
-          </div>
+        </div>
+
+        <div className="cloudcanvas-sidebar__actions">
+          <button
+            type="button"
+            className="cloudcanvas-sidebar__button cloudcanvas-sidebar__button--primary"
+            data-testid="workspace-create-drawing"
+            onClick={handleCreateDrawing}
+          >
+            <span className="cloudcanvas-sidebar__button-icon">{PlusIcon}</span>
+            New file
+          </button>
+          <button
+            type="button"
+            className="cloudcanvas-sidebar__button cloudcanvas-sidebar__button--secondary"
+            onClick={onImportDrawing}
+          >
+            Import
+          </button>
+          <button
+            type="button"
+            className="cloudcanvas-sidebar__button cloudcanvas-sidebar__button--ghost"
+            data-testid="workspace-create-project"
+            onClick={() => setModal({ type: "createProject" })}
+          >
+            New project
+          </button>
         </div>
 
         <div className="cloudcanvas-sidebar__tabs">
@@ -439,71 +336,9 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           </button>
         </div>
 
-        {view === "workspace" && (
-          <div className="cloudcanvas-sidebar__search">
-            <label className="cloudcanvas-sidebar__search-field">
-              <span className="cloudcanvas-sidebar__search-icon">
-                {SearchIcon}
-              </span>
-              <input
-                type="search"
-                placeholder="Search drawings"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="cloudcanvas-sidebar__clear"
-                  onClick={() => setSearchQuery("")}
-                >
-                  {CloseIcon}
-                </button>
-              )}
-            </label>
-            <label className="cloudcanvas-sidebar__search-field">
-              <span className="cloudcanvas-sidebar__search-prefix">#</span>
-              <input
-                type="text"
-                placeholder="Filter by tag"
-                value={searchTag}
-                onChange={(event) => setSearchTag(event.target.value)}
-              />
-              {searchTag && (
-                <button
-                  type="button"
-                  className="cloudcanvas-sidebar__clear"
-                  onClick={() => setSearchTag("")}
-                >
-                  {CloseIcon}
-                </button>
-              )}
-            </label>
-            {knownTags.length > 0 && (
-              <div className="cloudcanvas-sidebar__tag-suggestions">
-                {knownTags.map((tag) => (
-                  <button
-                    type="button"
-                    key={tag}
-                    className={`cloudcanvas-sidebar__tag-chip ${
-                      tag === searchTag ? "is-active" : ""
-                    }`}
-                    onClick={() =>
-                      setSearchTag((current) => (current === tag ? "" : tag))
-                    }
-                  >
-                    #{tag}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
         <div className="cloudcanvas-sidebar__list">
           {view === "trash" && renderTrashList()}
-          {view === "workspace" && isSearchActive && renderSearchResults()}
-          {view === "workspace" && !isSearchActive && (
+          {view === "workspace" && (
             <>
               {state.status === "loading" && (
                 <div className="cloudcanvas-sidebar__row">
@@ -523,12 +358,17 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                     }`}
                     onClick={() => workspace.setActiveProject(project.id)}
                   >
+                    <span className="cloudcanvas-sidebar__icon cloudcanvas-sidebar__icon--project">
+                      {ProjectIcon}
+                    </span>
                     <span className="cloudcanvas-sidebar__label">
                       {project.name}
                     </span>
                     <div className="cloudcanvas-sidebar__row-actions">
                       <button
                         className="cloudcanvas-sidebar__icon-button"
+                        type="button"
+                        aria-label="New folder"
                         onClick={(event) => {
                           event.stopPropagation();
                           setModal({
@@ -541,18 +381,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                       </button>
                       <button
                         className="cloudcanvas-sidebar__icon-button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setModal({
-                            type: "createDrawing",
-                            projectId: project.id,
-                          });
-                        }}
-                      >
-                        {FileIcon}
-                      </button>
-                      <button
-                        className="cloudcanvas-sidebar__icon-button"
+                        type="button"
+                        aria-label="Rename project"
                         onClick={(event) => {
                           event.stopPropagation();
                           setModal({
@@ -566,6 +396,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                       </button>
                       <button
                         className="cloudcanvas-sidebar__icon-button"
+                        type="button"
+                        aria-label="Delete project"
                         onClick={(event) => {
                           event.stopPropagation();
                           setModal({
@@ -585,64 +417,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                   </div>
                 </div>
               ))}
-            </>
-          )}
-        </div>
-
-        <div className="cloudcanvas-sidebar__panel">
-          <div className="cloudcanvas-sidebar__panel-header">
-            <span>Tags</span>
-            {activeDrawing && (
-              <span className="cloudcanvas-sidebar__panel-subtitle">
-                {activeDrawing.title}
-              </span>
-            )}
-          </div>
-          {!activeDrawing && (
-            <div className="cloudcanvas-sidebar__row">
-              Select a drawing to manage tags.
-            </div>
-          )}
-          {activeDrawing && (
-            <>
-              <div className="cloudcanvas-sidebar__tag-list">
-                {activeDrawing.tags.map((tag) => (
-                  <button
-                    type="button"
-                    key={tag}
-                    className="cloudcanvas-sidebar__tag-chip is-closable"
-                    onClick={() =>
-                      void workspace.updateDrawingTags(
-                        activeDrawing.id,
-                        activeDrawing.tags.filter((item) => item !== tag),
-                      )
-                    }
-                  >
-                    #{tag}
-                    {CloseIcon}
-                  </button>
-                ))}
-                {activeDrawing.tags.length === 0 && (
-                  <span className="cloudcanvas-sidebar__meta">
-                    No tags added yet.
-                  </span>
-                )}
-              </div>
-              <form
-                className="cloudcanvas-sidebar__tag-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void handleTagSubmit();
-                }}
-              >
-                <input
-                  type="text"
-                  placeholder="Add tags (comma separated)"
-                  value={tagInput}
-                  onChange={(event) => setTagInput(event.target.value)}
-                />
-                <button type="submit">Add</button>
-              </form>
             </>
           )}
         </div>
