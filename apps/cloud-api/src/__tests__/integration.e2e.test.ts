@@ -12,12 +12,12 @@ import {
   DeleteObjectsCommand,
   ListObjectsV2Command,
   S3Client,
+  type BucketLocationConstraint,
 } from "@aws-sdk/client-s3";
 
 import type { CloudApiConfig } from "../config";
 import { createApp, type Dependencies } from "../server";
 import { ProjectsRepo } from "../repos/projects";
-import { FoldersRepo } from "../repos/folders";
 import { DrawingsRepo } from "../repos/drawings";
 import { AssetsRepo } from "../repos/assets";
 import { SharesRepo } from "../repos/shares";
@@ -102,7 +102,6 @@ run("cloud-api integration (localstack)", () => {
 
   const buildDeps = (): Dependencies => ({
     projectsRepo: new ProjectsRepo(config),
-    foldersRepo: new FoldersRepo(config),
     drawingsRepo: new DrawingsRepo(config),
     assetsRepo: new AssetsRepo(config),
     sharesRepo: new SharesRepo(config),
@@ -171,7 +170,9 @@ run("cloud-api integration (localstack)", () => {
         ? { Bucket: bucket }
         : {
             Bucket: bucket,
-            CreateBucketConfiguration: { LocationConstraint: region },
+            CreateBucketConfiguration: {
+              LocationConstraint: region as BucketLocationConstraint,
+            },
           };
     await s3Client.send(new CreateBucketCommand(createParams));
   };
@@ -206,6 +207,9 @@ run("cloud-api integration (localstack)", () => {
       query,
     );
     const response = await app.handleRequest(event);
+    if (typeof response === "string") {
+      throw new Error("Expected structured response");
+    }
     const payload = response.body ? JSON.parse(response.body) : {};
     return { response, payload, data: payload.data };
   };
@@ -243,7 +247,7 @@ run("cloud-api integration (localstack)", () => {
     await dynamoClient.send(new DeleteTableCommand({ TableName: tableName }));
   });
 
-  it("supports projects, folders, drawings, assets, trash, and shares", async () => {
+  it("supports projects, drawings, assets, trash, and shares", async () => {
     const projectResponse = await requestJson("POST", "/projects", {
       name: "Demo",
     });
@@ -253,22 +257,9 @@ run("cloud-api integration (localstack)", () => {
     const listProjects = await requestJson("GET", "/projects");
     expect(listProjects.data.projects).toEqual([project]);
 
-    const folderResponse = await requestJson("POST", "/folders", {
-      name: "Designs",
-      projectId: project.id,
-    });
-    expect(folderResponse.response.statusCode).toBe(201);
-    const folder = folderResponse.data.folder;
-
-    const listFolders = await requestJson("GET", "/folders", undefined, {
-      projectId: project.id,
-    });
-    expect(listFolders.data.folders).toEqual([folder]);
-
     const drawingResponse = await requestJson("POST", "/drawings", {
       title: "Draft",
       projectId: project.id,
-      folderId: folder.id,
       tags: ["alpha"],
     });
     expect(drawingResponse.response.statusCode).toBe(201);

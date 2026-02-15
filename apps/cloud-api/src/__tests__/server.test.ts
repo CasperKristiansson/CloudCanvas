@@ -57,13 +57,6 @@ const buildDeps = (): Dependencies => ({
     delete: vi.fn(),
     get: vi.fn(),
   } as unknown as Dependencies["projectsRepo"],
-  foldersRepo: {
-    list: vi.fn(async () => []),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    get: vi.fn(),
-  } as unknown as Dependencies["foldersRepo"],
   drawingsRepo: {
     list: vi.fn(async () => []),
     create: vi.fn(),
@@ -103,7 +96,8 @@ describe("cloud-api handler", () => {
   it("handles health", async () => {
     const app = createApp(buildDeps());
     const response = await app.handleRequest(buildEvent("GET", "/health"));
-    expect(response.statusCode).toBe(200);
+    expect(typeof response).toBe("object");
+    expect((response as any).statusCode).toBe(200);
   });
 
   it("creates projects", async () => {
@@ -112,7 +106,8 @@ describe("cloud-api handler", () => {
     const response = await app.handleRequest(
       buildEvent("POST", "/projects", JSON.stringify({ name: "Demo" })),
     );
-    expect(response.statusCode).toBe(201);
+    expect(typeof response).toBe("object");
+    expect((response as any).statusCode).toBe(201);
     expect(deps.projectsRepo.create).toHaveBeenCalled();
   });
 });

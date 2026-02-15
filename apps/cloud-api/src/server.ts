@@ -25,7 +25,6 @@ import {
 import { authenticate, requireAuth, type AuthResult } from "./auth/jwt";
 import { matchPath } from "./utils/router";
 import { ProjectsRepo } from "./repos/projects";
-import { FoldersRepo } from "./repos/folders";
 import { DrawingsRepo } from "./repos/drawings";
 import { AssetsRepo } from "./repos/assets";
 import { SharesRepo } from "./repos/shares";
@@ -36,11 +35,6 @@ import {
   projectCreateSchema,
   projectUpdateSchema,
 } from "./validators/projects";
-import {
-  folderCreateSchema,
-  folderListQuerySchema,
-  folderUpdateSchema,
-} from "./validators/folders";
 import {
   drawingContentSchema,
   drawingCreateSchema,
@@ -55,7 +49,6 @@ const MAX_ASSET_BYTES = 15 * 1024 * 1024;
 
 export type Dependencies = {
   projectsRepo: ProjectsRepo;
-  foldersRepo: FoldersRepo;
   drawingsRepo: DrawingsRepo;
   assetsRepo: AssetsRepo;
   sharesRepo: SharesRepo;
@@ -225,74 +218,12 @@ const createRoutes = (deps: Dependencies): Route[] => [
   },
   {
     method: "GET",
-    path: "/folders",
-    auth: "required",
-    handler: async ({ auth, event, requestId }) => {
-      const query = parseQuery(event, folderListQuerySchema);
-      const parentId =
-        query.parentId === "null" ? null : query.parentId ?? undefined;
-      const folders = await deps.foldersRepo.list(auth!.userId, {
-        projectId: query.projectId,
-        parentId,
-      });
-      return ok({ folders }, requestId);
-    },
-  },
-  {
-    method: "POST",
-    path: "/folders",
-    auth: "required",
-    handler: async ({ auth, event, requestId }) => {
-      const input = parseBody(event, folderCreateSchema);
-      await deps.projectsRepo.get(auth!.userId, input.projectId);
-      const parent = input.parentId
-        ? await deps.foldersRepo.get(auth!.userId, input.parentId)
-        : null;
-      if (parent && parent.projectId !== input.projectId) {
-        throw badRequest("Parent folder is not in the project");
-      }
-      const folder = await deps.foldersRepo.create(auth!.userId, {
-        name: input.name,
-        projectId: input.projectId,
-        parent,
-      });
-      return created({ folder }, requestId);
-    },
-  },
-  {
-    method: "PATCH",
-    path: "/folders/:id",
-    auth: "required",
-    handler: async ({ auth, event, params, requestId }) => {
-      const input = parseBody(event, folderUpdateSchema);
-      const folder = await deps.foldersRepo.update(
-        auth!.userId,
-        params.id,
-        input,
-      );
-      return ok({ folder }, requestId);
-    },
-  },
-  {
-    method: "DELETE",
-    path: "/folders/:id",
-    auth: "required",
-    handler: async ({ auth, params }) => {
-      await deps.foldersRepo.delete(auth!.userId, params.id);
-      return noContent();
-    },
-  },
-  {
-    method: "GET",
     path: "/drawings",
     auth: "required",
     handler: async ({ auth, event, requestId }) => {
       const query = parseQuery(event, drawingListQuerySchema);
-      const folderId =
-        query.folderId === "null" ? null : query.folderId ?? undefined;
       const drawings = await deps.drawingsRepo.list(auth!.userId, {
         projectId: query.projectId,
-        folderId,
         tag: query.tag,
         query: query.q,
       });
@@ -306,12 +237,6 @@ const createRoutes = (deps: Dependencies): Route[] => [
     handler: async ({ auth, event, requestId }) => {
       const input = parseBody(event, drawingCreateSchema);
       await deps.projectsRepo.get(auth!.userId, input.projectId);
-      if (input.folderId) {
-        const folder = await deps.foldersRepo.get(auth!.userId, input.folderId);
-        if (folder.projectId !== input.projectId) {
-          throw badRequest("Folder is not in the project");
-        }
-      }
       const drawing = await deps.drawingsRepo.create(auth!.userId, {
         title: input.title,
         projectId: input.projectId,
@@ -338,12 +263,6 @@ const createRoutes = (deps: Dependencies): Route[] => [
       const input = parseBody(event, drawingUpdateSchema);
       if (input.projectId) {
         await deps.projectsRepo.get(auth!.userId, input.projectId);
-      }
-      if (input.folderId !== undefined && input.folderId !== null) {
-        const folder = await deps.foldersRepo.get(auth!.userId, input.folderId);
-        if (input.projectId && folder.projectId !== input.projectId) {
-          throw badRequest("Folder is not in the project");
-        }
       }
       const drawing = await deps.drawingsRepo.update(
         auth!.userId,
@@ -488,9 +407,6 @@ const createRoutes = (deps: Dependencies): Route[] => [
       if (input.targetType === "drawing") {
         await deps.drawingsRepo.get(auth!.userId, input.targetId);
       }
-      if (input.targetType === "folder") {
-        await deps.foldersRepo.get(auth!.userId, input.targetId);
-      }
       if (input.targetType === "project") {
         await deps.projectsRepo.get(auth!.userId, input.targetId);
       }
@@ -518,12 +434,6 @@ const createRoutes = (deps: Dependencies): Route[] => [
         }
         return ok({ share, drawing, content }, requestId);
       }
-      if (share.targetType === "folder") {
-        const drawings = await deps.drawingsRepo.list(share.userId, {
-          folderId: share.targetId,
-        });
-        return ok({ share, drawings }, requestId);
-      }
       if (share.targetType === "project") {
         const drawings = await deps.drawingsRepo.list(share.userId, {
           projectId: share.targetId,
@@ -547,9 +457,6 @@ const createRoutes = (deps: Dependencies): Route[] => [
         params.drawingId,
       );
       if (share.targetType === "drawing" && drawing.id !== share.targetId) {
-        throw notFound("Shared drawing not found");
-      }
-      if (share.targetType === "folder" && drawing.folderId !== share.targetId) {
         throw notFound("Shared drawing not found");
       }
       if (share.targetType === "project" && drawing.projectId !== share.targetId) {
@@ -582,11 +489,9 @@ const createRoutes = (deps: Dependencies): Route[] => [
       if (share.targetType === "drawing" && drawingId !== share.targetId) {
         throw notFound("Shared asset not found");
       }
-      if (share.targetType === "folder" || share.targetType === "project") {
+      if (share.targetType === "project") {
         const drawing = await deps.drawingsRepo.get(share.userId, drawingId);
         if (
-          (share.targetType === "folder" &&
-            drawing.folderId !== share.targetId) ||
           (share.targetType === "project" &&
             drawing.projectId !== share.targetId)
         ) {
@@ -671,7 +576,6 @@ export const buildDefaultDependencies = (): Dependencies => {
   const config = loadConfig();
   return {
     projectsRepo: new ProjectsRepo(config),
-    foldersRepo: new FoldersRepo(config),
     drawingsRepo: new DrawingsRepo(config),
     assetsRepo: new AssetsRepo(config),
     sharesRepo: new SharesRepo(config),

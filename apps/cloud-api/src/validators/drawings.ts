@@ -20,7 +20,6 @@ export const drawingUpdateSchema = z.object({
 
 export const drawingListQuerySchema = z.object({
   projectId: z.string().min(1).optional(),
-  folderId: z.string().min(1).optional(),
   tag: z.string().min(1).optional(),
   q: z.string().min(1).optional(),
 });

@@ -114,78 +114,14 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
   if (path.startsWith("/projects/") && method === "DELETE") {
     const projectId = path.split("/")[2];
     store.projects = store.projects.filter((item) => item.id !== projectId);
-    store.folders = store.folders.filter((item) => item.projectId !== projectId);
     store.drawings = store.drawings.filter(
       (item) => item.projectId !== projectId,
     );
     return noContent();
   }
 
-  if (method === "GET" && path === "/folders") {
-    const projectId = url.searchParams.get("projectId");
-    const parentIdRaw = url.searchParams.get("parentId");
-    const parentId = parentIdRaw === "null" ? null : parentIdRaw;
-    const folders = store.folders.filter((folder) => {
-      if (projectId && folder.projectId !== projectId) {
-        return false;
-      }
-      if (parentId !== null && parentId !== undefined) {
-        return (folder.parentId ?? null) === parentId;
-      }
-      return true;
-    });
-    return ok(200, { folders });
-  }
-
-  if (method === "POST" && path === "/folders") {
-    const body = readBody();
-    const name = String(body.name || "").trim();
-    const projectId = String(body.projectId || "").trim();
-    const parentId = (body.parentId as string | null | undefined) ?? null;
-    if (!name || !projectId) {
-      return error(400, "Folder name is required");
-    }
-    const parent = parentId
-      ? store.folders.find((item) => item.id === parentId)
-      : null;
-    const timestamp = nowIso();
-    const folder: Folder = {
-      id: nextId("folder", store.folders),
-      name,
-      projectId,
-      parentId,
-      path: parent ? `${parent.path}/${parent.id}` : projectId,
-      depth: parent ? parent.depth + 1 : 0,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    };
-    store.folders.push(folder);
-    return ok(201, { folder });
-  }
-
-  if (path.startsWith("/folders/") && method === "PATCH") {
-    const folderId = path.split("/")[2];
-    const folder = store.folders.find((item) => item.id === folderId);
-    if (!folder) {
-      return error(404, "Folder not found");
-    }
-    const body = readBody();
-    folder.name = String(body.name || folder.name).trim();
-    folder.updatedAt = nowIso();
-    return ok(200, { folder });
-  }
-
-  if (path.startsWith("/folders/") && method === "DELETE") {
-    const folderId = path.split("/")[2];
-    store.folders = store.folders.filter((item) => item.id !== folderId);
-    store.drawings = store.drawings.filter((item) => item.folderId !== folderId);
-    return noContent();
-  }
-
   if (method === "GET" && path === "/drawings") {
     const projectId = url.searchParams.get("projectId");
-    const folderIdRaw = url.searchParams.get("folderId");
-    const folderId = folderIdRaw === "null" ? null : folderIdRaw;
     const tag = url.searchParams.get("tag");
     const query = url.searchParams.get("q")?.toLowerCase();
     const drawings = store.drawings.filter((drawing) => {
@@ -194,9 +130,6 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
       }
       if (projectId && drawing.projectId !== projectId) {
         return false;
-      }
-      if (folderId !== null && folderId !== undefined) {
-        return (drawing.folderId ?? null) === folderId;
       }
       if (tag && !drawing.tags.includes(tag)) {
         return false;
@@ -374,7 +307,6 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
 
 const createStore = (): Store => ({
   projects: [],
-  folders: [],
   drawings: [],
   contents: new Map(),
   shares: new Map(),
