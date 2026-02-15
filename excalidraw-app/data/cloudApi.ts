@@ -47,7 +47,10 @@ const request = async <T>(
     if (!tokens) {
       throw new Error("Not authenticated");
     }
-    headers.set("authorization", `Bearer ${tokens.accessToken}`);
+    // Our Lambda verifier expects Cognito `aud` to match the app client id.
+    // Cognito access tokens don't always include `aud` (they use `client_id`),
+    // so prefer the id token for now to avoid `invalid_token`/401 responses.
+    headers.set("authorization", `Bearer ${tokens.idToken || tokens.accessToken}`);
   }
 
   const response = await fetch(toUrl(path), {

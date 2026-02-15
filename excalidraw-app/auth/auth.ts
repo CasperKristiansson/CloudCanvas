@@ -18,12 +18,39 @@ export type AuthUser = {
 
 const SESSION_STATE_KEY = "cloudcanvas.auth.state";
 const SESSION_VERIFIER_KEY = "cloudcanvas.auth.verifier";
+const SESSION_RETURN_TO_KEY = "cloudcanvas.auth.return_to";
 
 // In dev, React StrictMode intentionally mounts/unmounts components twice which
 // can cause the auth callback handler to run concurrently and try to redeem the
 // same authorization `code` twice (Cognito then returns `invalid_grant`).
 let authCallbackInFlight: Promise<StoredTokens | null> | null = null;
 let authCallbackCode: string | null = null;
+
+const storeReturnTo = () => {
+  // Keep it same-origin and path-only so we don't accidentally persist tokens or
+  // bounce to another origin.
+  const returnTo =
+    window.location.pathname + window.location.search + window.location.hash;
+  sessionStorage.setItem(SESSION_RETURN_TO_KEY, returnTo);
+};
+
+const consumeReturnTo = (): string => {
+  const raw = sessionStorage.getItem(SESSION_RETURN_TO_KEY);
+  sessionStorage.removeItem(SESSION_RETURN_TO_KEY);
+  if (!raw) {
+    return "/";
+  }
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin !== window.location.origin) {
+      return "/";
+    }
+    const path = `${url.pathname}${url.search}${url.hash}` || "/";
+    return path.startsWith("/auth/callback") ? "/" : path;
+  } catch {
+    return "/";
+  }
+};
 
 const base64UrlDecode = (value: string) => {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -81,12 +108,14 @@ export const startLogin = async () => {
   const verifier = createCodeVerifier();
   const challenge = await createCodeChallenge(verifier);
   storePkceSession(state, verifier);
+  storeReturnTo();
   window.location.assign(buildAuthorizeUrl({ state, codeChallenge: challenge }));
 };
 
 export const logout = () => {
   clearTokens();
   clearPkceSession();
+  sessionStorage.removeItem(SESSION_RETURN_TO_KEY);
   window.location.assign(buildLogoutUrl());
 };
 
@@ -204,10 +233,8 @@ export const handleAuthCallback = async () => {
     saveTokenResponse(tokenResponse);
     clearPkceSession();
 
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.delete("code");
-    nextUrl.searchParams.delete("state");
-    window.history.replaceState({}, document.title, nextUrl.toString());
+    const returnTo = consumeReturnTo();
+    window.history.replaceState({}, document.title, returnTo);
     return loadTokens();
   })();
 
