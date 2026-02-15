@@ -19,6 +19,12 @@ export type AuthUser = {
 const SESSION_STATE_KEY = "cloudcanvas.auth.state";
 const SESSION_VERIFIER_KEY = "cloudcanvas.auth.verifier";
 
+// In dev, React StrictMode intentionally mounts/unmounts components twice which
+// can cause the auth callback handler to run concurrently and try to redeem the
+// same authorization `code` twice (Cognito then returns `invalid_grant`).
+let authCallbackInFlight: Promise<StoredTokens | null> | null = null;
+let authCallbackCode: string | null = null;
+
 const base64UrlDecode = (value: string) => {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
@@ -176,23 +182,41 @@ export const handleAuthCallback = async () => {
   if (!code) {
     return null;
   }
-  const session = readPkceSession();
-  if (session.state && state && session.state !== state) {
-    throw new Error("Auth state mismatch");
-  }
-  const verifier = session.verifier;
-  if (!verifier) {
-    throw new Error("Missing PKCE verifier");
-  }
-  const tokenResponse = await exchangeCodeForTokens(code, verifier);
-  saveTokenResponse(tokenResponse);
-  clearPkceSession();
 
-  const nextUrl = new URL(window.location.href);
-  nextUrl.searchParams.delete("code");
-  nextUrl.searchParams.delete("state");
-  window.history.replaceState({}, document.title, nextUrl.toString());
-  return loadTokens();
+  // If we are already redeeming the same code, return the same promise to
+  // avoid a second exchange that will fail with `invalid_grant`.
+  if (authCallbackInFlight && authCallbackCode === code) {
+    return authCallbackInFlight;
+  }
+
+  authCallbackCode = code;
+  authCallbackInFlight = (async () => {
+    const session = readPkceSession();
+    if (session.state && state && session.state !== state) {
+      throw new Error("Auth state mismatch");
+    }
+    const verifier = session.verifier;
+    if (!verifier) {
+      throw new Error("Missing PKCE verifier");
+    }
+
+    const tokenResponse = await exchangeCodeForTokens(code, verifier);
+    saveTokenResponse(tokenResponse);
+    clearPkceSession();
+
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.delete("code");
+    nextUrl.searchParams.delete("state");
+    window.history.replaceState({}, document.title, nextUrl.toString());
+    return loadTokens();
+  })();
+
+  try {
+    return await authCallbackInFlight;
+  } finally {
+    authCallbackInFlight = null;
+    authCallbackCode = null;
+  }
 };
 
 export const getValidTokens = async (): Promise<StoredTokens | null> => {

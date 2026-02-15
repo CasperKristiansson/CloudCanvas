@@ -9,12 +9,15 @@ google_oauth_client_secret = "REPLACE_ME"
 
 frontend_callback_urls = [
   "https://cloudcanvas.casperkristiansson.com/auth/callback",
+  "http://localhost:3001/auth/callback",
 ]
 
 frontend_logout_urls = [
   "https://cloudcanvas.casperkristiansson.com",
+  "http://localhost:3001",
 ]
 
 cors_allowed_origins = [
   "https://cloudcanvas.casperkristiansson.com",
+  "http://localhost:3001",
 ]
