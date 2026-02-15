@@ -42,14 +42,16 @@ import type { Socket } from "socket.io-client";
 // -----------------------------------------------------------------------------
 
 let FIREBASE_CONFIG: Record<string, any>;
-try {
-  FIREBASE_CONFIG = JSON.parse(import.meta.env.VITE_APP_FIREBASE_CONFIG);
-} catch (error: any) {
-  console.warn(
-    `Error JSON parsing firebase config. Supplied value: ${
-      import.meta.env.VITE_APP_FIREBASE_CONFIG
-    }`,
-  );
+const rawFirebaseConfig = import.meta.env.VITE_APP_FIREBASE_CONFIG;
+if (rawFirebaseConfig) {
+  try {
+    FIREBASE_CONFIG = JSON.parse(rawFirebaseConfig);
+  } catch {
+    // Firebase is optional in this fork; avoid noisy console warnings.
+    FIREBASE_CONFIG = {};
+  }
+} else {
+  // Firebase is optional in this fork. Keep it silent unless explicitly set.
   FIREBASE_CONFIG = {};
 }
 
