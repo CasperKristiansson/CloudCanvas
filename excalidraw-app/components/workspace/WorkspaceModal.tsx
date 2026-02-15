@@ -38,33 +38,52 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
   return (
     <Dialog
-      size="small"
+      size={460}
       onCloseRequest={onClose}
       title={false}
       className="WorkspaceModal"
     >
       <div className="WorkspaceModal__content">
-        <h3>{title}</h3>
-        {description && <p>{description}</p>}
-        {showInput && (
-          <input
-            className="WorkspaceModal__input"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder={placeholder}
-          />
-        )}
-        <div className="WorkspaceModal__actions">
-          <button className="WorkspaceModal__button" onClick={onClose}>
-            {cancelLabel}
-          </button>
-          <button
-            className={`WorkspaceModal__button WorkspaceModal__button--${tone}`}
-            onClick={() => onConfirm(value)}
-          >
-            {confirmLabel}
-          </button>
-        </div>
+        <form
+          className="WorkspaceModal__form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!showInput) {
+              return;
+            }
+            onConfirm(value);
+          }}
+        >
+          <div className="WorkspaceModal__header">
+            <h3>{title}</h3>
+            {description && <p>{description}</p>}
+          </div>
+          {showInput && (
+            <input
+              className="WorkspaceModal__input"
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder={placeholder}
+              autoFocus
+            />
+          )}
+          <div className="WorkspaceModal__actions">
+            <button
+              className="WorkspaceModal__button"
+              type="button"
+              onClick={onClose}
+            >
+              {cancelLabel}
+            </button>
+            <button
+              className={`WorkspaceModal__button WorkspaceModal__button--${tone}`}
+              type={showInput ? "submit" : "button"}
+              onClick={showInput ? undefined : () => onConfirm(value)}
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        </form>
       </div>
     </Dialog>
   );

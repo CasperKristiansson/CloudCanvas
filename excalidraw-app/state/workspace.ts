@@ -1,13 +1,11 @@
 import { atom, useAtom } from "../app-jotai";
-import { cloudApi, type Drawing, type Folder, type Project } from "../data/cloudApi";
+import { cloudApi, type Drawing, type Project } from "../data/cloudApi";
 
 export type WorkspaceState = {
   projects: Project[];
-  folders: Folder[];
   drawings: Drawing[];
   trash: Drawing[];
   activeProjectId?: string | null;
-  activeFolderId?: string | null;
   activeDrawingId?: string | null;
   status: "idle" | "loading" | "ready" | "error";
   error?: string;
@@ -17,11 +15,9 @@ export type WorkspaceState = {
 
 const initialState: WorkspaceState = {
   projects: [],
-  folders: [],
   drawings: [],
   trash: [],
   activeProjectId: null,
-  activeFolderId: null,
   activeDrawingId: null,
   status: "idle",
   trashStatus: "idle",
@@ -43,7 +39,6 @@ export const useWorkspace = () => {
       ...prev,
       activeDrawingId: drawingId,
       activeProjectId: drawing?.projectId ?? prev.activeProjectId,
-      activeFolderId: drawing?.folderId ?? null,
     }));
   };
 
@@ -52,16 +47,6 @@ export const useWorkspace = () => {
     setState((prev) => ({
       ...prev,
       activeProjectId: projectId,
-      activeDrawingId: drawing?.id ?? prev.activeDrawingId,
-      activeFolderId: drawing?.folderId ?? null,
-    }));
-  };
-
-  const setActiveFolder = (folderId: string | null) => {
-    const drawing = state.drawings.find((item) => item.folderId === folderId);
-    setState((prev) => ({
-      ...prev,
-      activeFolderId: folderId,
       activeDrawingId: drawing?.id ?? prev.activeDrawingId,
     }));
   };
@@ -72,24 +57,17 @@ export const useWorkspace = () => {
       const { projects } = await cloudApi.getProjects();
       const sortedProjects = sortByName(projects);
 
-      const [foldersResponse, drawingsResponse] = await Promise.all([
-        cloudApi.getFolders({}),
-        cloudApi.getDrawings({}),
-      ]);
-
-      const sortedFolders = sortByName(foldersResponse.folders);
+      const drawingsResponse = await cloudApi.getDrawings({});
       const sortedDrawings = sortByName(drawingsResponse.drawings);
       const primaryDrawing = sortedDrawings[0];
 
       setState((prev) => ({
         ...prev,
         projects: sortedProjects,
-        folders: sortedFolders,
         drawings: sortedDrawings,
         activeProjectId:
           primaryDrawing?.projectId ?? prev.activeProjectId ?? null,
         activeDrawingId: primaryDrawing?.id ?? prev.activeDrawingId ?? null,
-        activeFolderId: primaryDrawing?.folderId ?? null,
         status: "ready",
       }));
     } catch (error) {
@@ -112,10 +90,7 @@ export const useWorkspace = () => {
         projects = [project];
       }
 
-      const [foldersResponse, drawingsResponse] = await Promise.all([
-        cloudApi.getFolders({}),
-        cloudApi.getDrawings({}),
-      ]);
+      const drawingsResponse = await cloudApi.getDrawings({});
       let drawings = drawingsResponse.drawings;
       if (drawings.length === 0) {
         const created = await cloudApi.createDrawing({
@@ -129,10 +104,8 @@ export const useWorkspace = () => {
 
       setState({
         projects: sortByName(projects),
-        folders: sortByName(foldersResponse.folders),
         drawings: sortedDrawings,
         activeProjectId: primaryDrawing?.projectId ?? project.id,
-        activeFolderId: primaryDrawing?.folderId ?? null,
         activeDrawingId: primaryDrawing?.id ?? null,
         status: "ready",
         trash: [],
@@ -153,7 +126,6 @@ export const useWorkspace = () => {
       ...prev,
       projects: sortByName([...prev.projects, project]),
       activeProjectId: project.id,
-      activeFolderId: null,
     }));
     return project;
   };
@@ -174,9 +146,6 @@ export const useWorkspace = () => {
     setState((prev) => {
       const nextProjects = prev.projects.filter((item) => item.id !== id);
       const nextActive = nextProjects[0]?.id ?? null;
-      const remainingFolders = prev.folders.filter(
-        (folderItem) => folderItem.projectId !== id,
-      );
       const remainingDrawings = prev.drawings.filter(
         (drawing) => drawing.projectId !== id,
       );
@@ -184,60 +153,20 @@ export const useWorkspace = () => {
       return {
         ...prev,
         projects: nextProjects,
-        folders: remainingFolders,
         drawings: remainingDrawings,
         activeProjectId: nextActive,
-        activeFolderId: nextDrawing?.folderId ?? null,
         activeDrawingId: nextDrawing?.id ?? null,
       };
     });
   };
 
-  const createFolder = async (input: {
-    name: string;
-    projectId: string;
-    parentId?: string | null;
-  }) => {
-    const { folder } = await cloudApi.createFolder(input);
-    setState((prev) => ({
-      ...prev,
-      folders: sortByName([...prev.folders, folder]),
-    }));
-    return folder;
-  };
-
-  const renameFolder = async (id: string, name: string) => {
-    const { folder } = await cloudApi.updateFolder(id, name);
-    setState((prev) => ({
-      ...prev,
-      folders: sortByName(
-        prev.folders.map((item) => (item.id === id ? folder : item)),
-      ),
-    }));
-    return folder;
-  };
-
-  const deleteFolder = async (id: string) => {
-    await cloudApi.deleteFolder(id);
-    setState((prev) => ({
-      ...prev,
-      folders: prev.folders.filter((item) => item.id !== id),
-      drawings: prev.drawings.filter((drawing) => drawing.folderId !== id),
-    }));
-  };
-
-  const createDrawing = async (input: {
-    title: string;
-    projectId: string;
-    folderId?: string | null;
-  }) => {
+  const createDrawing = async (input: { title: string; projectId: string }) => {
     const { drawing } = await cloudApi.createDrawing(input);
     setState((prev) => ({
       ...prev,
       drawings: sortByName([...prev.drawings, drawing]),
       activeDrawingId: drawing.id,
       activeProjectId: drawing.projectId,
-      activeFolderId: drawing.folderId ?? null,
     }));
     return drawing;
   };
@@ -286,13 +215,6 @@ export const useWorkspace = () => {
         }
         const nextDrawing = prev.drawings.filter((item) => item.id !== id)[0];
         return nextDrawing?.projectId ?? prev.activeProjectId ?? null;
-      })(),
-      activeFolderId: (() => {
-        if (prev.activeDrawingId !== id) {
-          return prev.activeFolderId ?? null;
-        }
-        const nextDrawing = prev.drawings.filter((item) => item.id !== id)[0];
-        return nextDrawing?.folderId ?? null;
       })(),
     }));
     return drawing;
@@ -347,13 +269,9 @@ export const useWorkspace = () => {
     ensureDefaults,
     setActiveDrawing,
     setActiveProject,
-    setActiveFolder,
     createProject,
     renameProject,
     deleteProject,
-    createFolder,
-    renameFolder,
-    deleteFolder,
     createDrawing,
     renameDrawing,
     updateDrawingTags,

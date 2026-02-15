@@ -7,17 +7,6 @@ type Project = {
   updatedAt: string;
 };
 
-type Folder = {
-  id: string;
-  name: string;
-  projectId: string;
-  parentId?: string | null;
-  path: string;
-  depth: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
 type Drawing = {
   id: string;
   title: string;
@@ -33,7 +22,7 @@ type Drawing = {
 
 type Share = {
   id: string;
-  targetType: "drawing" | "folder" | "project";
+  targetType: "drawing" | "project";
   targetId: string;
   userId: string;
   permissions: "READ";
@@ -43,7 +32,6 @@ type Share = {
 
 type Store = {
   projects: Project[];
-  folders: Folder[];
   drawings: Drawing[];
   contents: Map<string, unknown>;
   shares: Map<string, Share>;

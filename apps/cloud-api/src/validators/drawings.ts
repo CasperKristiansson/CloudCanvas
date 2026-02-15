@@ -6,7 +6,8 @@ const tagSchema = z.string().trim().min(1).max(32);
 export const drawingCreateSchema = z.object({
   title: titleSchema,
   projectId: z.string().min(1),
-  folderId: z.string().min(1).optional(),
+  // Root drawings are represented as `null` in our system.
+  folderId: z.string().min(1).nullable().optional(),
   tags: z.array(tagSchema).optional(),
 });
 

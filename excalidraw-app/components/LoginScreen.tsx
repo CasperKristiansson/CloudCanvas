@@ -27,7 +27,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <h1>Sketch bold ideas. Store them once.</h1>
           <p>
             A Google-only workspace for Excalidraw-style thinking, backed by
-            AWS. Projects, folders, drawings - all synced automatically.
+            AWS. Projects and drawings, synced automatically.
           </p>
         </div>
 

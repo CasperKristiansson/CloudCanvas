@@ -502,6 +502,23 @@ const ExcalidrawWrapper = () => {
   const [excalidrawAPI, excalidrawRefCallback] =
     useCallbackRefState<ExcalidrawImperativeAPI>();
 
+  const showToast = useCallback(
+    (
+      message: string,
+      options?: { duration?: number; closable?: boolean },
+    ) => {
+      if (!excalidrawAPI) {
+        return;
+      }
+      excalidrawAPI.setToast({
+        message,
+        duration: options?.duration ?? 2600,
+        closable: options?.closable,
+      });
+    },
+    [excalidrawAPI],
+  );
+
   if (!cloudDataRef.current) {
     cloudDataRef.current = new CloudData();
   }
@@ -981,7 +998,7 @@ const ExcalidrawWrapper = () => {
 
   const createShareLink = async (target: ShareTarget) => {
     if (!target?.id) {
-      throw new Error("Select a drawing or folder before sharing.");
+      throw new Error("Select a drawing before sharing.");
     }
     cloudDataRef.current?.flushSave();
     const { share } = await cloudApi.createShare({
@@ -990,14 +1007,13 @@ const ExcalidrawWrapper = () => {
     });
     const url = new URL(window.location.origin + window.location.pathname);
     url.searchParams.set("share", share.id);
+    // If later we add non-drawing share targets (e.g. project), keep the
+    // active drawing in the URL for convenience.
     if (target.type !== "drawing") {
       const activeDrawing = workspace.state.drawings.find(
         (drawing) => drawing.id === workspace.state.activeDrawingId,
       );
-      const isRelevant =
-        target.type === "folder"
-          ? activeDrawing?.folderId === target.id
-          : activeDrawing?.projectId === target.id;
+      const isRelevant = activeDrawing?.projectId === target.id;
       if (activeDrawing && isRelevant) {
         url.searchParams.set("drawing", activeDrawing.id);
       }
@@ -1028,7 +1044,7 @@ const ExcalidrawWrapper = () => {
   ) => {
     return (
       <CustomStats
-        setToast={(message) => excalidrawAPI!.setToast({ message })}
+        setToast={(message) => showToast(message)}
         appState={appState}
         elements={elements}
       />
@@ -1070,23 +1086,10 @@ const ExcalidrawWrapper = () => {
         subtitle: activeDrawing.title || "Untitled",
       });
     }
-    const activeFolder = workspace.state.folders.find(
-      (folder) => folder.id === workspace.state.activeFolderId,
-    );
-    if (activeFolder) {
-      targets.push({
-        type: "folder",
-        id: activeFolder.id,
-        label: "Share folder",
-        subtitle: activeFolder.name,
-      });
-    }
     return targets;
   }, [
     workspace.state.activeDrawingId,
-    workspace.state.activeFolderId,
     workspace.state.drawings,
-    workspace.state.folders,
   ]);
 
   const onImportDrawing = useCallback(async () => {
@@ -1105,7 +1108,6 @@ const ExcalidrawWrapper = () => {
       const drawing = await workspace.createDrawing({
         title,
         projectId: workspace.state.activeProjectId,
-        folderId: workspace.state.activeFolderId ?? null,
       });
       await cloudApi.putDrawingContent(drawing.id, {
         elements: data.elements || [],
@@ -1116,18 +1118,24 @@ const ExcalidrawWrapper = () => {
           repairBindings: true,
           deleteInvisibleElements: true,
         }),
-        appState: restoreAppState(data.appState || {}, excalidrawAPI.getAppState()),
+        appState: restoreAppState(
+          data.appState || {},
+          excalidrawAPI.getAppState(),
+        ),
         captureUpdate: CaptureUpdateAction.IMMEDIATELY,
       });
+
+      showToast(`Imported "${title}"`);
     } catch (error) {
       console.error(error);
       setErrorMessage((error as Error).message || "Import failed");
+      showToast("Import failed", { closable: true, duration: 4000 });
     }
   }, [
     excalidrawAPI,
+    showToast,
     workspace,
     workspace.state.activeProjectId,
-    workspace.state.activeFolderId,
   ]);
 
   const openSharedDrawing = useCallback(
@@ -1253,7 +1261,7 @@ const ExcalidrawWrapper = () => {
         }}
       >
         {useCloudScene && !isPublicView && (
-          <ProjectSidebar onImportDrawing={onImportDrawing} />
+          <ProjectSidebar onImportDrawing={onImportDrawing} onToast={showToast} />
         )}
         <AppMainMenu
           isReadOnly={isPublicView}

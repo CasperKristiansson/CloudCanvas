@@ -4,7 +4,6 @@ import {
   file,
   PlusIcon,
   DotsIcon,
-  LoadIcon,
   TrashIcon,
   historyIcon,
   gridIcon,
@@ -16,7 +15,6 @@ import { WorkspaceModal } from "./WorkspaceModal";
 import "./ProjectSidebar.scss";
 
 const FileIcon = file;
-const FolderIcon = LoadIcon;
 const HistoryIcon = historyIcon;
 const ProjectIcon = gridIcon;
 
@@ -26,10 +24,7 @@ type ModalState =
   | { type: "createProject" }
   | { type: "renameProject"; id: string; name: string }
   | { type: "deleteProject"; id: string; name: string }
-  | { type: "createFolder"; projectId: string; parentId?: string | null }
-  | { type: "renameFolder"; id: string; name: string }
-  | { type: "deleteFolder"; id: string; name: string }
-  | { type: "createDrawing"; projectId: string; folderId?: string | null }
+  | { type: "createDrawing"; projectId: string }
   | { type: "renameDrawing"; id: string; title: string }
   | { type: "deleteDrawing"; id: string; title: string }
   | { type: "purgeDrawing"; id: string; title: string }
@@ -37,34 +32,27 @@ type ModalState =
 
 type ProjectSidebarProps = {
   onImportDrawing: () => void;
+  onToast?: (
+    message: string,
+    options?: { duration?: number; closable?: boolean },
+  ) => void;
 };
 
 export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
   onImportDrawing,
+  onToast,
 }) => {
   const workspace = useWorkspace();
   const { state } = workspace;
   const [modal, setModal] = useState<ModalState>(null);
   const [view, setView] = useState<"workspace" | "trash">("workspace");
 
-  const foldersByParent = useMemo(() => {
-    const map = new Map<string, typeof state.folders>();
-    state.folders.forEach((folderItem) => {
-      const key = folderItem.parentId || "root";
-      const list = map.get(key) ?? [];
-      list.push(folderItem);
-      map.set(key, list);
-    });
-    return map;
-  }, [state.folders]);
-
-  const drawingsByFolder = useMemo(() => {
+  const drawingsByProject = useMemo(() => {
     const map = new Map<string, typeof state.drawings>();
     state.drawings.forEach((drawing) => {
-      const key = drawing.folderId || "root";
-      const list = map.get(key) ?? [];
+      const list = map.get(drawing.projectId) ?? [];
       list.push(drawing);
-      map.set(key, list);
+      map.set(drawing.projectId, list);
     });
     return map;
   }, [state.drawings]);
@@ -78,11 +66,9 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     }
   }, [view, state.trashStatus, workspace]);
 
-  const renderDrawings = (folderId: string | null, projectId: string) => {
-    const key = folderId || "root";
-    const drawings = drawingsByFolder.get(key) ?? [];
+  const renderDrawings = (projectId: string) => {
+    const drawings = drawingsByProject.get(projectId) ?? [];
     return drawings
-      .filter((drawing) => drawing.projectId === projectId)
       .map((drawing) => (
         <div
           key={drawing.id}
@@ -97,6 +83,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
           <button
             className="cloudcanvas-sidebar__action"
+            type="button"
+            aria-label="Rename drawing"
             onClick={(event) => {
               event.stopPropagation();
               setModal({
@@ -110,6 +98,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           </button>
           <button
             className="cloudcanvas-sidebar__action"
+            type="button"
+            aria-label="Delete drawing"
             onClick={(event) => {
               event.stopPropagation();
               setModal({
@@ -121,84 +111,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           >
             {TrashIcon}
           </button>
-        </div>
-      ));
-  };
-
-  const renderFolders = (projectId: string, parentId?: string | null) => {
-    const key = parentId || "root";
-    const folders = foldersByParent.get(key) ?? [];
-    return folders
-      .filter((folderItem) => folderItem.projectId === projectId)
-      .map((folderItem) => (
-        <div key={folderItem.id} className="cloudcanvas-sidebar__folder">
-          <div
-            className={`cloudcanvas-sidebar__row cloudcanvas-sidebar__row--folder ${
-              folderItem.id === state.activeFolderId ? "is-active" : ""
-            }`}
-            onClick={() => workspace.setActiveFolder(folderItem.id)}
-          >
-            <span className="cloudcanvas-sidebar__icon">
-              {FolderIcon}
-            </span>
-            <span className="cloudcanvas-sidebar__label">{folderItem.name}</span>
-            <button
-              className="cloudcanvas-sidebar__action"
-              onClick={(event) => {
-                event.stopPropagation();
-                setModal({
-                  type: "createFolder",
-                  projectId,
-                  parentId: folderItem.id,
-                });
-              }}
-            >
-              {PlusIcon}
-            </button>
-            <button
-              className="cloudcanvas-sidebar__action"
-              onClick={(event) => {
-                event.stopPropagation();
-                setModal({
-                  type: "createDrawing",
-                  projectId,
-                  folderId: folderItem.id,
-                });
-              }}
-            >
-              {FileIcon}
-            </button>
-            <button
-              className="cloudcanvas-sidebar__action"
-              onClick={(event) => {
-                event.stopPropagation();
-                setModal({
-                  type: "renameFolder",
-                  id: folderItem.id,
-                  name: folderItem.name,
-                });
-              }}
-            >
-              {DotsIcon}
-            </button>
-            <button
-              className="cloudcanvas-sidebar__action"
-              onClick={(event) => {
-                event.stopPropagation();
-                setModal({
-                  type: "deleteFolder",
-                  id: folderItem.id,
-                  name: folderItem.name,
-                });
-              }}
-            >
-              {TrashIcon}
-            </button>
-          </div>
-          <div className="cloudcanvas-sidebar__tree">
-            {renderFolders(projectId, folderItem.id)}
-            {renderDrawings(folderItem.id, projectId)}
-          </div>
         </div>
       ));
   };
@@ -244,12 +156,16 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
         </div>
         <button
           className="cloudcanvas-sidebar__action"
+          type="button"
+          aria-label="Restore drawing"
           onClick={() => void workspace.restoreDrawing(drawing.id)}
         >
           {HistoryIcon}
         </button>
         <button
           className="cloudcanvas-sidebar__action"
+          type="button"
+          aria-label="Delete drawing permanently"
           onClick={() =>
             setModal({
               type: "purgeDrawing",
@@ -318,6 +234,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
 
         <div className="cloudcanvas-sidebar__tabs">
           <button
+            type="button"
             className={`cloudcanvas-sidebar__tab ${
               view === "workspace" ? "is-active" : ""
             }`}
@@ -326,6 +243,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
             Workspace
           </button>
           <button
+            type="button"
             className={`cloudcanvas-sidebar__tab ${
               view === "trash" ? "is-active" : ""
             }`}
@@ -368,20 +286,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                       <button
                         className="cloudcanvas-sidebar__icon-button"
                         type="button"
-                        aria-label="New folder"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setModal({
-                            type: "createFolder",
-                            projectId: project.id,
-                          });
-                        }}
-                      >
-                        {FolderIcon}
-                      </button>
-                      <button
-                        className="cloudcanvas-sidebar__icon-button"
-                        type="button"
                         aria-label="Rename project"
                         onClick={(event) => {
                           event.stopPropagation();
@@ -411,9 +315,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                       </button>
                     </div>
                   </div>
-                  <div className="cloudcanvas-sidebar__tree">
-                    {renderFolders(project.id, null)}
-                    {renderDrawings(null, project.id)}
+                  <div className="cloudcanvas-sidebar__tree cloudcanvas-sidebar__tree--drawings">
+                    {renderDrawings(project.id)}
                   </div>
                 </div>
               ))}
@@ -432,8 +335,16 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
               if (!value.trim()) {
                 return;
               }
-              await workspace.createProject(value.trim());
-              setModal(null);
+              try {
+                const project = await workspace.createProject(value.trim());
+                setModal(null);
+                onToast?.(`Created project "${project.name}"`);
+              } catch (error) {
+                onToast?.("Failed to create project", {
+                  closable: true,
+                  duration: 4000,
+                });
+              }
             }}
           />
         )}
@@ -468,57 +379,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
             }}
           />
         )}
-        {modal?.type === "createFolder" && (
-          <WorkspaceModal
-            isOpen
-            title="New folder"
-            confirmLabel="Create"
-            placeholder="Folder name"
-            onClose={() => setModal(null)}
-            onConfirm={async (value) => {
-              if (!value.trim()) {
-                return;
-              }
-              await workspace.createFolder({
-                name: value.trim(),
-                projectId: modal.projectId,
-                parentId: modal.parentId ?? null,
-              });
-              setModal(null);
-            }}
-          />
-        )}
-        {modal?.type === "renameFolder" && (
-          <WorkspaceModal
-            isOpen
-            title="Rename folder"
-            confirmLabel="Save"
-            defaultValue={modal.name}
-            onClose={() => setModal(null)}
-            onConfirm={async (value) => {
-              if (!value.trim()) {
-                return;
-              }
-              await workspace.renameFolder(modal.id, value.trim());
-              setModal(null);
-            }}
-          />
-        )}
-        {modal?.type === "deleteFolder" && (
-          <WorkspaceModal
-            isOpen
-            title="Delete folder"
-            description="This will remove the folder and its drawings."
-            confirmLabel="Delete"
-            tone="danger"
-            showInput={false}
-            onClose={() => setModal(null)}
-            onConfirm={async () => {
-              await workspace.deleteFolder(modal.id);
-              setModal(null);
-            }}
-          />
-        )}
         {modal?.type === "createDrawing" && (
           <WorkspaceModal
             isOpen
@@ -530,12 +390,19 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
               if (!value.trim()) {
                 return;
               }
-              await workspace.createDrawing({
-                title: value.trim(),
-                projectId: modal.projectId,
-                folderId: modal.folderId ?? null,
-              });
-              setModal(null);
+              try {
+                const drawing = await workspace.createDrawing({
+                  title: value.trim(),
+                  projectId: modal.projectId,
+                });
+                setModal(null);
+                onToast?.(`Created file "${drawing.title}"`);
+              } catch (error) {
+                onToast?.("Failed to create file", {
+                  closable: true,
+                  duration: 4000,
+                });
+              }
             }}
           />
         )}

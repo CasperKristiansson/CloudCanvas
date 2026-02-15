@@ -17,12 +17,10 @@
 }
 
 .cloudcanvas-sidebar__header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  position: static;
   background: var(--sidebar-bg-color);
   margin: -1.2rem -1rem 0;
-  padding: 1.2rem 1rem 0.8rem;
+  padding: 0 1rem 0.8rem;
   border-bottom: 1px solid var(--sidebar-border-color);
   display: flex;
   justify-content: space-between;
@@ -250,10 +248,22 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  padding: 0;
   display: grid;
   place-items: center;
   color: var(--color-gray-70);
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  padding: 0;
+}
+
+.cloudcanvas-sidebar__action:hover {
+  background: var(--color-surface-low);
+}
+
+.cloudcanvas-sidebar__action svg {
+  width: 14px;
+  height: 14px;
 }
 
 .cloudcanvas-sidebar__row-actions {
@@ -265,6 +275,7 @@
   background: var(--color-surface-lowest);
   opacity: 0;
   transform: translateX(2px);
+  pointer-events: none;
   transition:
     opacity 120ms ease,
     transform 120ms ease;
@@ -274,6 +285,7 @@
 .cloudcanvas-sidebar__row--project.is-active .cloudcanvas-sidebar__row-actions {
   opacity: 1;
   transform: translateX(0);
+  pointer-events: auto;
 }
 
 .cloudcanvas-sidebar__tree {
