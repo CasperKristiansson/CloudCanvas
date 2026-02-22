@@ -19,13 +19,16 @@
 .cloudcanvas-sidebar__header {
   position: static;
   background: var(--sidebar-bg-color);
-  margin: -1.2rem -1rem 0;
-  padding: 0 1rem 0.8rem;
-  border-bottom: 1px solid var(--sidebar-border-color);
+  margin: -0.2rem -0.1rem 0;
+  padding: 0.2rem 0.1rem 0.9rem;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.75rem;
+}
+
+.cloudcanvas-sidebar__header::after {
+  width: 100%;
 }
 
 .cloudcanvas-sidebar__eyebrow {
@@ -166,6 +169,20 @@
   gap: 1rem;
 }
 
+.cloudcanvas-sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cloudcanvas-sidebar__section-title {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray-60);
+  padding: 0 0.45rem;
+}
+
 .cloudcanvas-sidebar__project {
   display: flex;
   flex-direction: column;
@@ -212,6 +229,11 @@
   place-items: center;
   width: 20px;
   height: 20px;
+}
+
+.cloudcanvas-sidebar__icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 .cloudcanvas-sidebar__icon--project {
@@ -264,6 +286,11 @@
 .cloudcanvas-sidebar__action svg {
   width: 14px;
   height: 14px;
+}
+
+.cloudcanvas-sidebar__action--pin.is-active {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
 }
 
 .cloudcanvas-sidebar__row-actions {

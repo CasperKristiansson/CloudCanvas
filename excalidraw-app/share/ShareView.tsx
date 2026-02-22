@@ -5,7 +5,7 @@ import type { Drawing } from "../data/cloudApi";
 import "./ShareView.scss";
 
 export type ShareViewProps = {
-  targetType: "drawing" | "folder" | "project";
+  targetType: "drawing" | "project";
   drawings?: Drawing[];
   activeDrawingId?: string | null;
   onSelectDrawing?: (drawingId: string) => void;
@@ -18,9 +18,6 @@ export const ShareView = ({
   onSelectDrawing,
 }: ShareViewProps) => {
   const heading = useMemo(() => {
-    if (targetType === "folder") {
-      return "Shared folder";
-    }
     if (targetType === "project") {
       return "Shared project";
     }

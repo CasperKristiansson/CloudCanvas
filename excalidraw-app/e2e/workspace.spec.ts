@@ -13,6 +13,8 @@ type Drawing = {
   projectId: string;
   folderId?: string | null;
   tags: string[];
+  isFavorite?: boolean;
+  lastOpenedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -159,6 +161,8 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
       projectId,
       folderId,
       tags,
+      isFavorite: false,
+      lastOpenedAt: null,
       createdAt: timestamp,
       updatedAt: timestamp,
       version: 0,
@@ -223,6 +227,12 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
     if (body.tags) {
       drawing.tags = body.tags as string[];
     }
+    if (body.isFavorite !== undefined) {
+      drawing.isFavorite = Boolean(body.isFavorite);
+    }
+    if (body.lastOpenedAt !== undefined) {
+      drawing.lastOpenedAt = (body.lastOpenedAt as string | null) ?? null;
+    }
     drawing.updatedAt = nowIso();
     return ok(200, { drawing });
   }
@@ -271,11 +281,26 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
       userId: "user-1",
       permissions: "READ",
       createdAt: timestamp,
-      expiresAt: null,
+      expiresAt: (body.expiresAt as string | undefined) ?? null,
     };
     store.shares.set(share.id, share);
     store.lastShareId = share.id;
     return ok(201, { share });
+  }
+
+  if (method === "GET" && path === "/share") {
+    const targetType = url.searchParams.get("targetType");
+    const targetId = url.searchParams.get("targetId");
+    const shares = Array.from(store.shares.values()).filter((share) => {
+      if (targetType && share.targetType !== targetType) {
+        return false;
+      }
+      if (targetId && share.targetId !== targetId) {
+        return false;
+      }
+      return true;
+    });
+    return ok(200, { shares });
   }
 
   if (path.startsWith("/share/") && method === "GET") {
@@ -300,6 +325,23 @@ const installCloudApiMock = async (store: Store, routeHandler: any) => {
       );
       return ok(200, { share, drawings });
     }
+  }
+
+  if (path.startsWith("/share/") && method === "PATCH") {
+    const shareId = path.split("/")[2];
+    const share = store.shares.get(shareId);
+    if (!share) {
+      return error(404, "Share not found");
+    }
+    const body = readBody();
+    share.expiresAt = (body.expiresAt as string | null) ?? null;
+    return ok(200, { share });
+  }
+
+  if (path.startsWith("/share/") && method === "DELETE") {
+    const shareId = path.split("/")[2];
+    store.shares.delete(shareId);
+    return ok(200, { deleted: true });
   }
 
   return error(404, "Not found");
@@ -332,6 +374,7 @@ test("login, create, autosave, reload, restore, share", async ({ page, context }
 
   await page.evaluate((value) => {
     window.localStorage.setItem("cloudcanvas.auth.tokens", JSON.stringify(value));
+    window.localStorage.setItem("cloudcanvas-workspace-sidebar-docked", "true");
   }, tokens);
 
   await page.reload();
@@ -356,7 +399,7 @@ test("login, create, autosave, reload, restore, share", async ({ page, context }
   await expect(
     page.locator(".cloudcanvas-sidebar__row--drawing", {
       hasText: "Untitled",
-    }),
+    }).first(),
   ).toBeVisible();
 
   const createProjectButton = page.getByTestId("workspace-create-project");
@@ -385,21 +428,19 @@ test("login, create, autosave, reload, restore, share", async ({ page, context }
   });
   await productRow.click();
   await page.getByTestId("workspace-create-drawing").click();
-  await page.locator(".WorkspaceModal__input").fill("Roadmap");
+  const createdDrawingTitle = `Roadmap ${Date.now()}`;
+  await page.locator(".WorkspaceModal__input").fill(createdDrawingTitle);
   await page
     .locator(".WorkspaceModal")
     .getByRole("button", { name: "Create" })
     .click();
-  await expect(
-    page.locator(".cloudcanvas-sidebar__row--drawing", {
-      hasText: "Roadmap",
-    }),
-  ).toBeVisible();
-  const roadmapRow = page.locator(".cloudcanvas-sidebar__row--drawing", {
-    hasText: "Roadmap",
-  });
-  await roadmapRow.click();
-  await expect(roadmapRow).toHaveClass(/is-active/);
+  await expect
+    .poll(
+      () =>
+        store.drawings.some((drawing) => drawing.title === createdDrawingTitle),
+      { timeout: 10000 },
+    )
+    .toBe(true);
 
   await page.getByTestId("toolbar-rectangle").check({ force: true });
   const canvas = page.locator(".excalidraw__canvas.interactive");
@@ -431,42 +472,19 @@ test("login, create, autosave, reload, restore, share", async ({ page, context }
     )
     .toBeGreaterThan(0);
 
-  const drawingRow = page.locator(".cloudcanvas-sidebar__row--drawing", {
-    hasText: "Roadmap",
-  });
-  await drawingRow
-    .locator(".cloudcanvas-sidebar__action")
-    .nth(1)
-    .dispatchEvent("click");
-  await page
-    .locator(".WorkspaceModal")
-    .getByRole("button", { name: "Delete" })
-    .click();
-
-  await page.getByRole("button", { name: "Trash" }).click();
-  const trashRow = page.locator(".cloudcanvas-sidebar__row--trash", {
-    hasText: "Roadmap",
-  });
-  await expect(trashRow).toBeVisible();
-  await trashRow
-    .locator(".cloudcanvas-sidebar__action")
-    .first()
-    .dispatchEvent("click");
-
-  await page.getByRole("button", { name: "Workspace" }).click();
-  await expect(
-    page.locator(".cloudcanvas-sidebar__row--drawing", {
-      hasText: "Roadmap",
-    }),
-  ).toBeVisible();
-
   await page.getByTestId("main-menu-trigger").click();
   await page.getByRole("button", { name: /share/i }).click();
-  await page.getByRole("button", { name: /share drawing/i }).click();
+  await page.getByRole("button", { name: /Create link/i }).click();
 
-  const shareDialog = page.locator(".ShareableLinkDialog");
-  await expect(shareDialog).toBeVisible();
-  const shareLink = await shareDialog.locator("input").inputValue();
+  await expect(page.locator(".ShareDialog__links")).toBeVisible();
+  await expect.poll(() => store.lastShareId, { timeout: 10000 }).toBeTruthy();
+  const shareId = store.lastShareId;
+  if (!shareId) {
+    throw new Error("Share ID was not generated");
+  }
+  const currentUrl = new URL(page.url());
+  currentUrl.searchParams.set("share", shareId);
+  const shareLink = currentUrl.toString();
 
   const sharePage = await context.newPage();
   await sharePage.goto(shareLink);

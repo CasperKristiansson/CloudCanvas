@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 import { atom, useAtom } from "../app-jotai";
 import { cloudApi, type Drawing, type Project } from "../data/cloudApi";
 
@@ -32,6 +34,82 @@ const sortByName = <T extends { name?: string; title?: string }>(items: T[]) =>
 
 export const useWorkspace = () => {
   const [state, setState] = useAtom(workspaceAtom);
+  const openTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map(),
+  );
+
+  useEffect(() => {
+    return () => {
+      openTimersRef.current.forEach((timer) => clearTimeout(timer));
+      openTimersRef.current.clear();
+    };
+  }, []);
+
+  const markDrawingOpened = (drawingId: string) => {
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      drawings: prev.drawings.map((item) =>
+        item.id === drawingId ? { ...item, lastOpenedAt: now } : item,
+      ),
+    }));
+
+    const existingTimer = openTimersRef.current.get(drawingId);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+    }
+    const timer = setTimeout(async () => {
+      openTimersRef.current.delete(drawingId);
+      try {
+        const { drawing } = await cloudApi.updateDrawing(drawingId, {
+          lastOpenedAt: now,
+        });
+        setState((prev) => ({
+          ...prev,
+          drawings: prev.drawings.map((item) =>
+            item.id === drawingId ? drawing : item,
+          ),
+        }));
+      } catch {
+        // no-op: recents are best-effort
+      }
+    }, 800);
+    openTimersRef.current.set(drawingId, timer);
+  };
+
+  const toggleFavoriteDrawing = async (drawingId: string) => {
+    const current = state.drawings.find((item) => item.id === drawingId);
+    if (!current) {
+      return null;
+    }
+    const nextValue = !(current.isFavorite ?? false);
+    setState((prev) => ({
+      ...prev,
+      drawings: prev.drawings.map((item) =>
+        item.id === drawingId ? { ...item, isFavorite: nextValue } : item,
+      ),
+    }));
+    try {
+      const { drawing } = await cloudApi.updateDrawing(drawingId, {
+        isFavorite: nextValue,
+      });
+      setState((prev) => ({
+        ...prev,
+        drawings: prev.drawings.map((item) =>
+          item.id === drawingId ? drawing : item,
+        ),
+      }));
+      return drawing;
+    } catch (error) {
+      setState((prev) => ({
+        ...prev,
+        drawings: prev.drawings.map((item) =>
+          item.id === drawingId ? { ...item, isFavorite: current.isFavorite } : item,
+        ),
+      }));
+      throw error;
+    }
+  };
 
   const setActiveDrawing = (drawingId: string | null) => {
     const drawing = state.drawings.find((item) => item.id === drawingId);
@@ -40,6 +118,9 @@ export const useWorkspace = () => {
       activeDrawingId: drawingId,
       activeProjectId: drawing?.projectId ?? prev.activeProjectId,
     }));
+    if (drawingId) {
+      markDrawingOpened(drawingId);
+    }
   };
 
   const setActiveProject = (projectId: string | null) => {
@@ -49,6 +130,9 @@ export const useWorkspace = () => {
       activeProjectId: projectId,
       activeDrawingId: drawing?.id ?? prev.activeDrawingId,
     }));
+    if (drawing?.id) {
+      markDrawingOpened(drawing.id);
+    }
   };
 
   const refresh = async () => {
@@ -193,6 +277,15 @@ export const useWorkspace = () => {
     return drawing;
   };
 
+  const updateDrawingLastOpenedAt = async (id: string, lastOpenedAt: string) => {
+    const { drawing } = await cloudApi.updateDrawing(id, { lastOpenedAt });
+    setState((prev) => ({
+      ...prev,
+      drawings: prev.drawings.map((item) => (item.id === id ? drawing : item)),
+    }));
+    return drawing;
+  };
+
   const deleteDrawing = async (id: string) => {
     const { drawing } = await cloudApi.deleteDrawing(id);
     setState((prev) => ({
@@ -275,6 +368,9 @@ export const useWorkspace = () => {
     createDrawing,
     renameDrawing,
     updateDrawingTags,
+    toggleFavoriteDrawing,
+    markDrawingOpened,
+    updateDrawingLastOpenedAt,
     deleteDrawing,
     loadTrash,
     restoreDrawing,

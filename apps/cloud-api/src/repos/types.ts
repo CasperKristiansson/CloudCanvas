@@ -22,6 +22,8 @@ export type Drawing = {
   projectId: string;
   folderId?: string | null;
   tags: string[];
+  isFavorite?: boolean;
+  lastOpenedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -41,7 +43,7 @@ export type Asset = {
 
 export type Share = {
   id: string;
-  targetType: string;
+  targetType: "drawing" | "project";
   targetId: string;
   userId: string;
   permissions: "READ";

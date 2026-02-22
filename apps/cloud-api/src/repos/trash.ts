@@ -20,8 +20,11 @@ export class TrashRepo {
       ExpressionAttributeValues: {
         ":pk": userPk(userId),
         ":sk": "DRAWING#",
+        ":trashedAtType": "S",
       },
-      FilterExpression: "attribute_exists(trashedAt)",
+      // Historically we persisted `trashedAt: null` (DynamoDB NULL) for non-trashed drawings.
+      // `attribute_exists(trashedAt)` would include those, so we require a string timestamp.
+      FilterExpression: "attribute_type(trashedAt, :trashedAtType)",
     });
     return (result.Items ?? []).map((item) => ({
       id: item.id as string,
@@ -29,6 +32,8 @@ export class TrashRepo {
       projectId: item.projectId as string,
       folderId: (item.folderId as string | null | undefined) ?? null,
       tags: (item.tags as string[] | undefined) ?? [],
+      isFavorite: (item.isFavorite as boolean | undefined) ?? false,
+      lastOpenedAt: (item.lastOpenedAt as string | null | undefined) ?? null,
       createdAt: item.createdAt as string,
       updatedAt: item.updatedAt as string,
       version: (item.version as number | undefined) ?? 0,

@@ -100,6 +100,8 @@ export type Drawing = {
   projectId: string;
   folderId?: string | null;
   tags: string[];
+  isFavorite?: boolean;
+  lastOpenedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -118,7 +120,7 @@ export type Asset = {
 
 export type Share = {
   id: string;
-  targetType: "drawing" | "folder" | "project";
+  targetType: "drawing" | "project";
   targetId: string;
   userId: string;
   permissions: "READ";
@@ -219,6 +221,8 @@ export const cloudApi = {
       projectId?: string;
       folderId?: string | null;
       tags?: string[];
+      isFavorite?: boolean;
+      lastOpenedAt?: string | null;
     },
   ) {
     return request<{ drawing: Drawing }>(`/drawings/${id}`, {
@@ -270,13 +274,35 @@ export const cloudApi = {
     return request<{ asset: Asset; downloadUrl: string }>(`/assets/${id}`);
   },
   async createShare(input: {
-    targetType: "drawing" | "folder" | "project";
+    targetType: "drawing" | "project";
     targetId: string;
     expiresAt?: string;
   }) {
     return request<{ share: Share }>("/share", {
       method: "POST",
       body: JSON.stringify(input),
+    });
+  },
+  async listShares(params?: { targetType?: "drawing" | "project"; targetId?: string }) {
+    const query = new URLSearchParams();
+    if (params?.targetType) {
+      query.set("targetType", params.targetType);
+    }
+    if (params?.targetId) {
+      query.set("targetId", params.targetId);
+    }
+    const suffix = query.toString();
+    return request<{ shares: Share[] }>(`/share${suffix ? `?${suffix}` : ""}`);
+  },
+  async updateShare(id: string, input: { expiresAt: string | null }) {
+    return request<{ share: Share }>(`/share/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+  async deleteShare(id: string) {
+    return request<{ deleted: boolean }>(`/share/${id}`, {
+      method: "DELETE",
     });
   },
   async getShare(id: string) {

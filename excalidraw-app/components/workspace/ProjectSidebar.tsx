@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import {
-  file,
   PlusIcon,
   DotsIcon,
   TrashIcon,
   historyIcon,
   gridIcon,
+  PinIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { Sidebar } from "@excalidraw/excalidraw";
 
@@ -14,7 +14,25 @@ import { useWorkspace } from "../../state/workspace";
 import { WorkspaceModal } from "./WorkspaceModal";
 import "./ProjectSidebar.scss";
 
-const FileIcon = file;
+const ThinFileIcon = (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 2v6h6" />
+    <path d="M9 13h6" />
+    <path d="M9 17h6" />
+  </svg>
+);
+
 const HistoryIcon = historyIcon;
 const ProjectIcon = gridIcon;
 
@@ -36,11 +54,15 @@ type ProjectSidebarProps = {
     message: string,
     options?: { duration?: number; closable?: boolean },
   ) => void;
+  docked: boolean;
+  onDock: (docked: boolean) => void;
 };
 
 export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
   onImportDrawing,
   onToast,
+  docked,
+  onDock,
 }) => {
   const workspace = useWorkspace();
   const { state } = workspace;
@@ -57,6 +79,32 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     return map;
   }, [state.drawings]);
 
+  const projectNameById = useMemo(() => {
+    return state.projects.reduce(
+      (acc, project) => {
+        acc[project.id] = project.name;
+        return acc;
+      },
+      {} as Record<string, string>,
+    );
+  }, [state.projects]);
+
+  const favoriteDrawings = useMemo(() => {
+    return state.drawings
+      .filter((drawing) => drawing.isFavorite)
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, [state.drawings]);
+
+  const recentDrawings = useMemo(() => {
+    return [...state.drawings]
+      .sort((a, b) => {
+        const aTime = Date.parse(a.lastOpenedAt || a.updatedAt || "") || 0;
+        const bTime = Date.parse(b.lastOpenedAt || b.updatedAt || "") || 0;
+        return bTime - aTime;
+      })
+      .slice(0, 8);
+  }, [state.drawings]);
+
   useEffect(() => {
     if (view !== "trash") {
       return;
@@ -65,55 +113,6 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
       void workspace.loadTrash();
     }
   }, [view, state.trashStatus, workspace]);
-
-  const renderDrawings = (projectId: string) => {
-    const drawings = drawingsByProject.get(projectId) ?? [];
-    return drawings
-      .map((drawing) => (
-        <div
-          key={drawing.id}
-          className={`cloudcanvas-sidebar__row cloudcanvas-sidebar__row--drawing ${
-            drawing.id === state.activeDrawingId ? "is-active" : ""
-          }`}
-          onClick={() => workspace.setActiveDrawing(drawing.id)}
-        >
-          <span className="cloudcanvas-sidebar__icon">
-            {FileIcon}
-          </span>
-          <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
-          <button
-            className="cloudcanvas-sidebar__action"
-            type="button"
-            aria-label="Rename drawing"
-            onClick={(event) => {
-              event.stopPropagation();
-              setModal({
-                type: "renameDrawing",
-                id: drawing.id,
-                title: drawing.title,
-              });
-            }}
-          >
-            {DotsIcon}
-          </button>
-          <button
-            className="cloudcanvas-sidebar__action"
-            type="button"
-            aria-label="Delete drawing"
-            onClick={(event) => {
-              event.stopPropagation();
-              setModal({
-                type: "deleteDrawing",
-                id: drawing.id,
-                title: drawing.title,
-              });
-            }}
-          >
-            {TrashIcon}
-          </button>
-        </div>
-      ));
-  };
 
   const formatDate = (value?: string | null) => {
     if (!value) {
@@ -126,16 +125,104 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     return parsed.toLocaleDateString();
   };
 
+  const formatDateTime = (value?: string | null) => {
+    if (!value) {
+      return "";
+    }
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      return "";
+    }
+    return parsed.toLocaleString();
+  };
+
+  const renderDrawingRow = (
+    drawing: (typeof state.drawings)[number],
+    options?: {
+      showProjectName?: boolean;
+      recentLabel?: boolean;
+    },
+  ) => {
+    const openedAt = drawing.lastOpenedAt || drawing.updatedAt;
+    const projectName = projectNameById[drawing.projectId];
+
+    return (
+      <div
+        key={drawing.id}
+        className={`cloudcanvas-sidebar__row cloudcanvas-sidebar__row--drawing ${
+          drawing.id === state.activeDrawingId ? "is-active" : ""
+        }`}
+        onClick={() => workspace.setActiveDrawing(drawing.id)}
+      >
+        <span className="cloudcanvas-sidebar__icon">{ThinFileIcon}</span>
+        <div className="cloudcanvas-sidebar__label-group">
+          <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
+          {(options?.showProjectName || options?.recentLabel) && (
+            <span className="cloudcanvas-sidebar__meta">
+              {options.showProjectName && projectName ? `${projectName}` : ""}
+              {options.showProjectName && options.recentLabel ? " · " : ""}
+              {options.recentLabel ? `Opened ${formatDateTime(openedAt)}` : ""}
+            </span>
+          )}
+        </div>
+        <button
+          className={`cloudcanvas-sidebar__action cloudcanvas-sidebar__action--pin ${
+            drawing.isFavorite ? "is-active" : ""
+          }`}
+          type="button"
+          aria-label={drawing.isFavorite ? "Unpin favorite" : "Pin favorite"}
+          onClick={(event) => {
+            event.stopPropagation();
+            void workspace.toggleFavoriteDrawing(drawing.id);
+          }}
+        >
+          {PinIcon}
+        </button>
+        <button
+          className="cloudcanvas-sidebar__action"
+          type="button"
+          aria-label="Rename drawing"
+          onClick={(event) => {
+            event.stopPropagation();
+            setModal({
+              type: "renameDrawing",
+              id: drawing.id,
+              title: drawing.title,
+            });
+          }}
+        >
+          {DotsIcon}
+        </button>
+        <button
+          className="cloudcanvas-sidebar__action"
+          type="button"
+          aria-label="Delete drawing"
+          onClick={(event) => {
+            event.stopPropagation();
+            setModal({
+              type: "deleteDrawing",
+              id: drawing.id,
+              title: drawing.title,
+            });
+          }}
+        >
+          {TrashIcon}
+        </button>
+      </div>
+    );
+  };
+
+  const renderDrawings = (projectId: string) => {
+    const drawings = drawingsByProject.get(projectId) ?? [];
+    return drawings.map((drawing) => renderDrawingRow(drawing));
+  };
+
   const renderTrashList = () => {
     if (state.trashStatus === "loading") {
       return <div className="cloudcanvas-sidebar__row">Loading trash...</div>;
     }
     if (state.trashStatus === "error") {
-      return (
-        <div className="cloudcanvas-sidebar__row">
-          Failed to load trash.
-        </div>
-      );
+      return <div className="cloudcanvas-sidebar__row">Failed to load trash.</div>;
     }
     if (state.trash.length === 0) {
       return <div className="cloudcanvas-sidebar__row">Trash is empty.</div>;
@@ -145,9 +232,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
         key={drawing.id}
         className="cloudcanvas-sidebar__row cloudcanvas-sidebar__row--trash"
       >
-        <span className="cloudcanvas-sidebar__icon">
-          {FileIcon}
-        </span>
+        <span className="cloudcanvas-sidebar__icon">{ThinFileIcon}</span>
         <div className="cloudcanvas-sidebar__label-group">
           <span className="cloudcanvas-sidebar__label">{drawing.title}</span>
           <span className="cloudcanvas-sidebar__meta">
@@ -196,14 +281,16 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     <Sidebar
       name={CLOUDCANVAS_SIDEBAR_NAME}
       className="cloudcanvas-sidebar cloudcanvas-sidebar--left"
+      docked={docked}
+      onDock={onDock}
     >
       <div className="cloudcanvas-sidebar__content">
-        <div className="cloudcanvas-sidebar__header">
+        <Sidebar.Header className="cloudcanvas-sidebar__header">
           <div>
             <span className="cloudcanvas-sidebar__eyebrow">Workspace</span>
             <h3>Projects</h3>
           </div>
-        </div>
+        </Sidebar.Header>
 
         <div className="cloudcanvas-sidebar__actions">
           <button
@@ -258,15 +345,36 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
           {view === "trash" && renderTrashList()}
           {view === "workspace" && (
             <>
+              {favoriteDrawings.length > 0 && (
+                <section className="cloudcanvas-sidebar__section">
+                  <div className="cloudcanvas-sidebar__section-title">Favorites</div>
+                  <div className="cloudcanvas-sidebar__tree">
+                    {favoriteDrawings.map((drawing) =>
+                      renderDrawingRow(drawing, { showProjectName: true }),
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {recentDrawings.length > 0 && (
+                <section className="cloudcanvas-sidebar__section">
+                  <div className="cloudcanvas-sidebar__section-title">Recent files</div>
+                  <div className="cloudcanvas-sidebar__tree">
+                    {recentDrawings.map((drawing) =>
+                      renderDrawingRow(drawing, {
+                        showProjectName: true,
+                        recentLabel: true,
+                      }),
+                    )}
+                  </div>
+                </section>
+              )}
+
               {state.status === "loading" && (
-                <div className="cloudcanvas-sidebar__row">
-                  Loading workspace...
-                </div>
+                <div className="cloudcanvas-sidebar__row">Loading workspace...</div>
               )}
               {state.status === "error" && (
-                <div className="cloudcanvas-sidebar__row">
-                  Failed to load workspace.
-                </div>
+                <div className="cloudcanvas-sidebar__row">Failed to load workspace.</div>
               )}
               {state.projects.map((project) => (
                 <div key={project.id} className="cloudcanvas-sidebar__project">
@@ -279,9 +387,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                     <span className="cloudcanvas-sidebar__icon cloudcanvas-sidebar__icon--project">
                       {ProjectIcon}
                     </span>
-                    <span className="cloudcanvas-sidebar__label">
-                      {project.name}
-                    </span>
+                    <span className="cloudcanvas-sidebar__label">{project.name}</span>
                     <div className="cloudcanvas-sidebar__row-actions">
                       <button
                         className="cloudcanvas-sidebar__icon-button"

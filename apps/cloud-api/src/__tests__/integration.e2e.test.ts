@@ -264,6 +264,16 @@ run("cloud-api integration (localstack)", () => {
     });
     expect(drawingResponse.response.statusCode).toBe(201);
     const drawing = drawingResponse.data.drawing;
+    expect(drawing.isFavorite).toBe(false);
+    expect(drawing.lastOpenedAt).toBeNull();
+
+    const openedAt = new Date().toISOString();
+    const updateDrawing = await requestJson("PATCH", `/drawings/${drawing.id}`, {
+      isFavorite: true,
+      lastOpenedAt: openedAt,
+    });
+    expect(updateDrawing.data.drawing.isFavorite).toBe(true);
+    expect(updateDrawing.data.drawing.lastOpenedAt).toBe(openedAt);
 
     const listDrawings = await requestJson("GET", "/drawings", undefined, {
       projectId: project.id,
@@ -303,6 +313,24 @@ run("cloud-api integration (localstack)", () => {
     });
     expect(shareResponse.response.statusCode).toBe(201);
     const share = shareResponse.data.share;
+
+    const shareList = await requestJson("GET", "/share", undefined, {
+      targetType: "drawing",
+      targetId: drawing.id,
+    });
+    expect(shareList.data.shares).toHaveLength(1);
+    expect(shareList.data.shares[0].id).toBe(share.id);
+
+    const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+    const updateShare = await requestJson("PATCH", `/share/${share.id}`, {
+      expiresAt,
+    });
+    expect(updateShare.data.share.expiresAt).toBe(expiresAt);
+
+    const clearShareExpiry = await requestJson("PATCH", `/share/${share.id}`, {
+      expiresAt: null,
+    });
+    expect(clearShareExpiry.data.share.expiresAt).toBeNull();
 
     const shareView = await requestJson("GET", `/share/${share.id}`);
     expect(shareView.data.share.id).toBe(share.id);

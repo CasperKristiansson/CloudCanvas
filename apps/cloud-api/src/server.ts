@@ -42,7 +42,11 @@ import {
   drawingUpdateSchema,
 } from "./validators/drawings";
 import { assetCreateSchema } from "./validators/assets";
-import { shareCreateSchema } from "./validators/shares";
+import {
+  shareCreateSchema,
+  shareListQuerySchema,
+  shareUpdateSchema,
+} from "./validators/shares";
 
 const MAX_DRAWING_BYTES = 5 * 1024 * 1024;
 const MAX_ASSET_BYTES = 15 * 1024 * 1024;
@@ -412,6 +416,33 @@ const createRoutes = (deps: Dependencies): Route[] => [
       }
       const share = await deps.sharesRepo.create(auth!.userId, input);
       return created({ share }, requestId);
+    },
+  },
+  {
+    method: "GET",
+    path: "/share",
+    auth: "required",
+    handler: async ({ auth, event, requestId }) => {
+      const query = parseQuery(event, shareListQuerySchema);
+      const shares = await deps.sharesRepo.list(auth!.userId, {
+        targetType: query.targetType,
+        targetId: query.targetId,
+      });
+      return ok({ shares }, requestId);
+    },
+  },
+  {
+    method: "PATCH",
+    path: "/share/:id",
+    auth: "required",
+    handler: async ({ auth, event, params, requestId }) => {
+      const input = parseBody(event, shareUpdateSchema);
+      const share = await deps.sharesRepo.get(params.id);
+      ensureOwner(auth, share.userId);
+      const updated = await deps.sharesRepo.update(share, {
+        expiresAt: input.expiresAt,
+      });
+      return ok({ share: updated }, requestId);
     },
   },
   {

@@ -31,6 +31,8 @@ export class TagsRepo {
       projectId: item.projectId as string,
       folderId: (item.folderId as string | null | undefined) ?? null,
       tags: (item.tags as string[] | undefined) ?? [],
+      isFavorite: (item.isFavorite as boolean | undefined) ?? false,
+      lastOpenedAt: (item.lastOpenedAt as string | null | undefined) ?? null,
       createdAt: item.createdAt as string,
       updatedAt: item.updatedAt as string,
       version: (item.version as number | undefined) ?? 0,

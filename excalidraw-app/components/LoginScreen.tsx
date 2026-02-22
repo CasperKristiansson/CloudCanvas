@@ -26,7 +26,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <span className="cloudcanvas-login__eyebrow">CloudCanvas</span>
           <h1>Sketch bold ideas. Store them once.</h1>
           <p>
-            A Google-only workspace for Excalidraw-style thinking, backed by
+            A Google-only workspace for whiteboard thinking, backed by
             AWS. Projects and drawings, synced automatically.
           </p>
         </div>

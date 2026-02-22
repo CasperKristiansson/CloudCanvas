@@ -7,6 +7,7 @@ import {
   putItem,
   deleteItem,
   queryItems,
+  scanItems,
 } from "./dynamo";
 import { sharePk, shareSk } from "./keys";
 import type { Share } from "./types";
@@ -20,7 +21,7 @@ export const toShareItem = (share: Share) => ({
 
 export const fromShareItem = (item: Record<string, unknown>): Share => ({
   id: item.id as string,
-  targetType: item.targetType as string,
+  targetType: item.targetType as Share["targetType"],
   targetId: item.targetId as string,
   userId: item.userId as string,
   permissions: "READ",
@@ -39,7 +40,11 @@ export class SharesRepo {
 
   async create(
     userId: string,
-    input: { targetType: string; targetId: string; expiresAt?: string | null },
+    input: {
+      targetType: "drawing" | "project";
+      targetId: string;
+      expiresAt?: string | null;
+    },
   ): Promise<Share> {
     const now = nowIso();
     const share: Share = {
@@ -73,6 +78,62 @@ export class SharesRepo {
       throw notFound("Share not found");
     }
     return fromShareItem(item as Record<string, unknown>);
+  }
+
+  async list(
+    userId: string,
+    filters?: {
+      targetType?: "drawing" | "project";
+      targetId?: string;
+    },
+  ): Promise<Share[]> {
+    const shares: Share[] = [];
+    let lastEvaluatedKey: Record<string, unknown> | undefined;
+    const filterTerms = ["entityType = :entityType", "userId = :userId"];
+    const values: Record<string, unknown> = {
+      ":entityType": "share",
+      ":userId": userId,
+    };
+    if (filters?.targetType) {
+      filterTerms.push("targetType = :targetType");
+      values[":targetType"] = filters.targetType;
+    }
+    if (filters?.targetId) {
+      filterTerms.push("targetId = :targetId");
+      values[":targetId"] = filters.targetId;
+    }
+
+    do {
+      const result = await scanItems(this.client, {
+        TableName: this.tableName,
+        FilterExpression: filterTerms.join(" AND "),
+        ExpressionAttributeValues: values,
+        ExclusiveStartKey: lastEvaluatedKey,
+      });
+      const items = (result.Items ?? []) as Record<string, unknown>[];
+      shares.push(...items.map(fromShareItem));
+      lastEvaluatedKey = result.LastEvaluatedKey as
+        | Record<string, unknown>
+        | undefined;
+    } while (lastEvaluatedKey);
+
+    return shares.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  async update(
+    share: Share,
+    input: { expiresAt: string | null },
+  ): Promise<Share> {
+    const next: Share = {
+      ...share,
+      expiresAt: input.expiresAt,
+    };
+    await putItem(this.client, {
+      TableName: this.tableName,
+      Item: toShareItem(next),
+      ConditionExpression: "attribute_exists(pk) AND attribute_exists(sk)",
+    });
+    return next;
   }
 
   async delete(share: Share): Promise<void> {

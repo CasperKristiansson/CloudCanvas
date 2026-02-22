@@ -74,6 +74,8 @@ const buildDeps = (): Dependencies => ({
   sharesRepo: {
     create: vi.fn(),
     get: vi.fn(),
+    list: vi.fn(async () => []),
+    update: vi.fn(),
     delete: vi.fn(),
   } as unknown as Dependencies["sharesRepo"],
   tagsRepo: {} as unknown as Dependencies["tagsRepo"],

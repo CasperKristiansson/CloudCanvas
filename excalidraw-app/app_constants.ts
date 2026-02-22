@@ -42,6 +42,8 @@ export const STORAGE_KEYS = {
   LOCAL_STORAGE_COLLAB: "excalidraw-collab",
   LOCAL_STORAGE_THEME: "excalidraw-theme",
   LOCAL_STORAGE_DEBUG: "excalidraw-debug",
+  LOCAL_STORAGE_WORKSPACE_SIDEBAR_DOCKED:
+    "cloudcanvas-workspace-sidebar-docked",
   VERSION_DATA_STATE: "version-dataState",
   VERSION_FILES: "version-files",
 

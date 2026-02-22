@@ -168,7 +168,7 @@ type ShareLinkData = {
 
 type ShareSceneData = {
   shareId: string;
-  targetType: "drawing" | "folder" | "project";
+  targetType: "drawing" | "project";
   drawings?: Drawing[];
   drawing?: Drawing;
   drawingId?: string | null;
@@ -184,7 +184,7 @@ type InitializeSceneResult = {
 
 type ShareViewState = {
   shareId: string;
-  targetType: "drawing" | "folder" | "project";
+  targetType: "drawing" | "project";
   drawings: Drawing[];
   activeDrawingId?: string | null;
 };
@@ -559,6 +559,28 @@ const ExcalidrawWrapper = () => {
 
   const [, forceRefresh] = useState(false);
   const useCloudScene = !isPublicView && authState.status === "authenticated";
+  const [workspaceSidebarDocked, setWorkspaceSidebarDocked] = useState(() => {
+    try {
+      return (
+        window.localStorage.getItem(
+          STORAGE_KEYS.LOCAL_STORAGE_WORKSPACE_SIDEBAR_DOCKED,
+        ) === "true"
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.LOCAL_STORAGE_WORKSPACE_SIDEBAR_DOCKED,
+        workspaceSidebarDocked ? "true" : "false",
+      );
+    } catch {
+      // ignore storage write failures
+    }
+  }, [workspaceSidebarDocked]);
 
   const loadCloudScene = useCallback(async () => {
     const drawingId = workspace.state.activeDrawingId;
@@ -996,7 +1018,10 @@ const ExcalidrawWrapper = () => {
     null,
   );
 
-  const createShareLink = async (target: ShareTarget) => {
+  const createShareLink = async (
+    target: ShareTarget,
+    expiresAt?: string | null,
+  ) => {
     if (!target?.id) {
       throw new Error("Select a drawing before sharing.");
     }
@@ -1004,6 +1029,7 @@ const ExcalidrawWrapper = () => {
     const { share } = await cloudApi.createShare({
       targetType: target.type,
       targetId: target.id,
+      ...(expiresAt ? { expiresAt } : {}),
     });
     const url = new URL(window.location.origin + window.location.pathname);
     url.searchParams.set("share", share.id);
@@ -1018,7 +1044,9 @@ const ExcalidrawWrapper = () => {
         url.searchParams.set("drawing", activeDrawing.id);
       }
     }
-    setLatestShareableLink(url.toString());
+    const shareUrl = url.toString();
+    setLatestShareableLink(shareUrl);
+    return shareUrl;
   };
 
   const onExportToBackend = async (
@@ -1086,10 +1114,23 @@ const ExcalidrawWrapper = () => {
         subtitle: activeDrawing.title || "Untitled",
       });
     }
+    const activeProject = workspace.state.projects.find(
+      (project) => project.id === workspace.state.activeProjectId,
+    );
+    if (activeProject) {
+      targets.push({
+        type: "project",
+        id: activeProject.id,
+        label: "Share project",
+        subtitle: activeProject.name,
+      });
+    }
     return targets;
   }, [
     workspace.state.activeDrawingId,
+    workspace.state.activeProjectId,
     workspace.state.drawings,
+    workspace.state.projects,
   ]);
 
   const onImportDrawing = useCallback(async () => {
@@ -1261,7 +1302,12 @@ const ExcalidrawWrapper = () => {
         }}
       >
         {useCloudScene && !isPublicView && (
-          <ProjectSidebar onImportDrawing={onImportDrawing} onToast={showToast} />
+          <ProjectSidebar
+            onImportDrawing={onImportDrawing}
+            onToast={showToast}
+            docked={workspaceSidebarDocked}
+            onDock={setWorkspaceSidebarDocked}
+          />
         )}
         <AppMainMenu
           isReadOnly={isPublicView}
@@ -1298,12 +1344,29 @@ const ExcalidrawWrapper = () => {
         {!isPublicView && (
           <ShareDialog
             targets={shareTargets}
-            onCreateShareLink={async (target) => {
+            onCreateShareLink={async (target, expiresAt) => {
               try {
-                await createShareLink(target);
+                return await createShareLink(target, expiresAt);
               } catch (error: any) {
                 setErrorMessage(error.message);
+                throw error;
               }
+            }}
+            onListShares={async (target) => {
+              const { shares } = await cloudApi.listShares({
+                targetType: target.type,
+                targetId: target.id,
+              });
+              return shares;
+            }}
+            onUpdateShare={async (shareId, expiresAt) => {
+              const { share } = await cloudApi.updateShare(shareId, {
+                expiresAt,
+              });
+              return share;
+            }}
+            onDeleteShare={async (shareId) => {
+              await cloudApi.deleteShare(shareId);
             }}
           />
         )}

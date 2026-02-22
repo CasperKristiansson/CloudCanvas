@@ -9,12 +9,14 @@ import {
   UpdateCommand,
   DeleteCommand,
   QueryCommand,
+  ScanCommand,
   TransactWriteCommand,
   type GetCommandInput,
   type PutCommandInput,
   type UpdateCommandInput,
   type DeleteCommandInput,
   type QueryCommandInput,
+  type ScanCommandInput,
   type TransactWriteCommandInput,
 } from "@aws-sdk/lib-dynamodb";
 
@@ -61,6 +63,11 @@ export const queryItems = async (
   client: DynamoDocClient,
   input: QueryCommandInput,
 ) => client.send(new QueryCommand(input));
+
+export const scanItems = async (
+  client: DynamoDocClient,
+  input: ScanCommandInput,
+) => client.send(new ScanCommand(input));
 
 export const transactWrite = async (
   client: DynamoDocClient,

@@ -48,7 +48,15 @@ export const toDrawingItem = (userId: string, drawing: Drawing) => ({
   gsi1sk: gsi1sk(drawing.updatedAt, drawing.id),
   gsi3pk: gsi3pk(userId),
   gsi3sk: gsi3sk(drawing.normalizedTitle, drawing.id),
-  ...drawing,
+  ...(() => {
+    // Avoid persisting `NULL` values for `trashedAt` in DynamoDB:
+    // `attribute_exists(trashedAt)` would treat NULL as "exists" and pollute trash queries.
+    const next = { ...drawing } as Record<string, unknown>;
+    if (!drawing.trashedAt) {
+      delete next.trashedAt;
+    }
+    return next;
+  })(),
 });
 
 export const toTagIndexItem = (userId: string, drawing: Drawing, tag: string) => ({
@@ -63,6 +71,8 @@ export const toTagIndexItem = (userId: string, drawing: Drawing, tag: string) =>
   folderId: drawing.folderId ?? null,
   title: drawing.title,
   tags: drawing.tags,
+  isFavorite: drawing.isFavorite ?? false,
+  lastOpenedAt: drawing.lastOpenedAt ?? null,
   createdAt: drawing.createdAt,
   updatedAt: drawing.updatedAt,
   version: drawing.version,
@@ -77,6 +87,8 @@ export const fromDrawingItem = (item: Record<string, unknown>): Drawing => ({
   projectId: item.projectId as string,
   folderId: (item.folderId as string | null | undefined) ?? null,
   tags: (item.tags as string[] | undefined) ?? [],
+  isFavorite: (item.isFavorite as boolean | undefined) ?? false,
+  lastOpenedAt: (item.lastOpenedAt as string | null | undefined) ?? null,
   createdAt: item.createdAt as string,
   updatedAt: item.updatedAt as string,
   version: (item.version as number | undefined) ?? 0,
@@ -152,6 +164,8 @@ export class DrawingsRepo {
         projectId: item.projectId as string,
         folderId: (item.folderId as string | null | undefined) ?? null,
         tags: (item.tags as string[] | undefined) ?? [],
+        isFavorite: (item.isFavorite as boolean | undefined) ?? false,
+        lastOpenedAt: (item.lastOpenedAt as string | null | undefined) ?? null,
         createdAt: item.createdAt as string,
         updatedAt: item.updatedAt as string,
         version: (item.version as number | undefined) ?? 0,
@@ -238,6 +252,8 @@ export class DrawingsRepo {
       projectId: input.projectId,
       folderId: input.folderId ?? null,
       tags,
+      isFavorite: false,
+      lastOpenedAt: null,
       createdAt: now,
       updatedAt: now,
       version: 0,
@@ -278,6 +294,8 @@ export class DrawingsRepo {
       projectId?: string;
       folderId?: string | null;
       tags?: string[];
+      isFavorite?: boolean;
+      lastOpenedAt?: string | null;
     },
   ): Promise<Drawing> {
     const existing = await this.get(userId, drawingId);
@@ -294,6 +312,12 @@ export class DrawingsRepo {
       folderId:
         input.folderId === undefined ? existing.folderId ?? null : input.folderId,
       tags,
+      isFavorite:
+        input.isFavorite === undefined ? existing.isFavorite ?? false : input.isFavorite,
+      lastOpenedAt:
+        input.lastOpenedAt === undefined
+          ? existing.lastOpenedAt ?? null
+          : input.lastOpenedAt,
       updatedAt,
     };
 

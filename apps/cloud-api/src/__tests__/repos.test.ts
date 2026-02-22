@@ -56,6 +56,8 @@ describe("repo mappers", () => {
     expect(item.gsi1pk).toBe(gsi1pk("user-1"));
     expect(item.gsi1sk).toBe(gsi1sk(baseDrawing.updatedAt, baseDrawing.id));
     expect(item.gsi3pk).toBe(gsi3pk("user-1"));
+    // Ensure we don't persist `trashedAt: null` into DynamoDB.
+    expect(item).not.toHaveProperty("trashedAt");
   });
 
   it("builds drawing content key", () => {
