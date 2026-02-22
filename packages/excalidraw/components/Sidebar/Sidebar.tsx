@@ -44,6 +44,7 @@ import type { SidebarProps, SidebarPropsContextValue } from "./common";
  * Since we can only render one Sidebar at a time, we can use a simple flag.
  */
 export const isSidebarDockedAtom = atom(false);
+export const dockedSidebarSideAtom = atom<"left" | "right">("right");
 
 export const SidebarInner = forwardRef(
   (
@@ -52,6 +53,7 @@ export const SidebarInner = forwardRef(
       children,
       onDock,
       docked,
+      side = "right",
       className,
       ...rest
     }: SidebarProps & Omit<React.RefAttributes<HTMLDivElement>, "onSelect">,
@@ -66,13 +68,16 @@ export const SidebarInner = forwardRef(
     const setAppState = useExcalidrawSetAppState();
 
     const setIsSidebarDockedAtom = useSetAtom(isSidebarDockedAtom);
+    const setDockedSidebarSideAtom = useSetAtom(dockedSidebarSideAtom);
 
     useLayoutEffect(() => {
       setIsSidebarDockedAtom(!!docked);
+      setDockedSidebarSideAtom(side);
       return () => {
         setIsSidebarDockedAtom(false);
+        setDockedSidebarSideAtom("right");
       };
-    }, [setIsSidebarDockedAtom, docked]);
+    }, [setIsSidebarDockedAtom, setDockedSidebarSideAtom, docked, side]);
 
     const headerPropsRef = useRef<SidebarPropsContextValue>(
       {} as SidebarPropsContextValue,
@@ -145,7 +150,10 @@ export const SidebarInner = forwardRef(
         {...rest}
         className={clsx(
           CLASSES.SIDEBAR,
-          { "sidebar--docked": docked },
+          {
+            "sidebar--docked": docked,
+            "sidebar--left": side === "left",
+          },
           className,
         )}
         ref={islandRef}

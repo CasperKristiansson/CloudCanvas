@@ -280,6 +280,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
   return (
     <Sidebar
       name={CLOUDCANVAS_SIDEBAR_NAME}
+      side="left"
       className="cloudcanvas-sidebar cloudcanvas-sidebar--left"
       docked={docked}
       onDock={onDock}

@@ -17,6 +17,7 @@ export type SidebarTriggerProps = {
 export type SidebarProps<P = {}> = {
   name: SidebarName;
   children: React.ReactNode;
+  side?: "left" | "right";
   /**
    * Called on sidebar open/close or tab change.
    */

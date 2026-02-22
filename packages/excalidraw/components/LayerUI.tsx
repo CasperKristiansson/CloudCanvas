@@ -42,7 +42,7 @@ import Stack from "./Stack";
 import { UserList } from "./UserList";
 import { PenModeButton } from "./PenModeButton";
 import Footer from "./footer/Footer";
-import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
+import { dockedSidebarSideAtom, isSidebarDockedAtom } from "./Sidebar/Sidebar";
 import MainMenu from "./main-menu/MainMenu";
 import { ActiveConfirmDialog } from "./ActiveConfirmDialog";
 import { useEditorInterface, useStylesPanelMode } from "./App";
@@ -467,6 +467,17 @@ const LayerUI = ({
   };
 
   const isSidebarDocked = useAtomValue(isSidebarDockedAtom);
+  const dockedSidebarSide = useAtomValue(dockedSidebarSideAtom);
+  const shouldOffsetForDockedSidebar =
+    appState.openSidebar && isSidebarDocked && editorInterface.canFitSidebar;
+  const layerUiStyle = shouldOffsetForDockedSidebar
+    ? dockedSidebarSide === "left"
+      ? {
+          width: `calc(100% - var(--right-sidebar-width))`,
+          marginLeft: "var(--right-sidebar-width)",
+        }
+      : { width: `calc(100% - var(--right-sidebar-width))` }
+    : {};
 
   const layerUIJSX = (
     <>
@@ -604,16 +615,7 @@ const LayerUI = ({
       )}
       {editorInterface.formFactor !== "phone" && (
         <>
-          <div
-            className="layer-ui__wrapper"
-            style={
-              appState.openSidebar &&
-              isSidebarDocked &&
-              editorInterface.canFitSidebar
-                ? { width: `calc(100% - var(--right-sidebar-width))` }
-                : {}
-            }
-          >
+          <div className="layer-ui__wrapper" style={layerUiStyle}>
             {renderWelcomeScreen && <tunnels.WelcomeScreenCenterTunnel.Out />}
             {renderFixedSideContainer()}
             <Footer
