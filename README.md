@@ -1,124 +1,167 @@
-<a href="https://excalidraw.com/" target="_blank" rel="noopener">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" alt="Excalidraw" srcset="https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github/excalidraw_github_cover_2_dark.png" />
-    <img alt="Excalidraw" src="https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github/excalidraw_github_cover_2.png" />
-  </picture>
-</a>
+![CloudCanvas Banner](./.github/assets/cloudcanvas-banner.jpg)
 
-<h4 align="center">
-  <a href="https://excalidraw.com">Excalidraw Editor</a> |
-  <a href="https://plus.excalidraw.com/blog">Blog</a> |
-  <a href="https://docs.excalidraw.com">Documentation</a> |
-  <a href="https://plus.excalidraw.com">Excalidraw+</a>
-</h4>
+# CloudCanvas
 
-<div align="center">
-  <h2>
-    An open source virtual hand-drawn style whiteboard. </br>
-    Collaborative and end-to-end encrypted. </br>
-  <br />
-  </h2>
-</div>
+CloudCanvas is a product fork of [Excalidraw](https://github.com/excalidraw/excalidraw) focused on hosted, AWS-backed whiteboarding with Google-only authentication and cloud-first persistence.
 
-<br />
-<p align="center">
-  <a href="https://github.com/excalidraw/excalidraw/blob/master/LICENSE">
-    <img alt="Excalidraw is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg"  /></a>
-  <a href="https://www.npmjs.com/package/@excalidraw/excalidraw">
-    <img alt="npm downloads/month" src="https://img.shields.io/npm/dm/@excalidraw/excalidraw"  /></a>
-  <a href="https://docs.excalidraw.com/docs/introduction/contributing">
-    <img alt="PRs welcome!" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat"  /></a>
-  <a href="https://discord.gg/UexuTaE">
-    <img alt="Chat on Discord" src="https://img.shields.io/discord/723672430744174682?color=738ad6&label=Chat%20on%20Discord&logo=discord&logoColor=ffffff&widge=false"/></a>
-  <a href="https://deepwiki.com/excalidraw/excalidraw">
-    <img alt="Ask DeepWiki" src="https://deepwiki.com/badge.svg" /></a>
-  <a href="https://twitter.com/excalidraw">
-    <img alt="Follow Excalidraw on Twitter" src="https://img.shields.io/twitter/follow/excalidraw.svg?label=follow+@excalidraw&style=social&logo=twitter"/></a>
-</p>
+This repository keeps Excalidraw's editor experience as close as possible to upstream while replacing Excalidraw+ upsell and app-level branding with CloudCanvas functionality.
 
-<div align="center">
-  <figure>
-    <a href="https://excalidraw.com" target="_blank" rel="noopener">
-      <img src="https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github%2Fproduct_showcase.png" alt="Product showcase" />
-    </a>
-    <figcaption>
-      <p align="center">
-        Create beautiful hand-drawn like diagrams, wireframes, or whatever you like.
-      </p>
-    </figcaption>
-  </figure>
-</div>
+## Fork Attribution
 
-## Features
+- Upstream project: Excalidraw (MIT license)
+- Fork strategy: keep editor internals near-upstream, apply app and cloud changes in isolated layers where possible
+- Goal: make upstream rebases practical while shipping CloudCanvas-specific product features
 
-The Excalidraw editor (npm package) supports:
+## What CloudCanvas Adds On Top Of Excalidraw
 
-- 💯&nbsp;Free & open-source.
-- 🎨&nbsp;Infinite, canvas-based whiteboard.
-- ✍️&nbsp;Hand-drawn like style.
-- 🌓&nbsp;Dark mode.
-- 🏗️&nbsp;Customizable.
-- 📷&nbsp;Image support.
-- 😀&nbsp;Shape libraries support.
-- 🌐&nbsp;Localization (i18n) support.
-- 🖼️&nbsp;Export to PNG, SVG & clipboard.
-- 💾&nbsp;Open format - export drawings as an `.excalidraw` json file.
-- ⚒️&nbsp;Wide range of tools - rectangle, circle, diamond, arrow, line, free-draw, eraser...
-- ➡️&nbsp;Arrow-binding & labeled arrows.
-- 🔙&nbsp;Undo / Redo.
-- 🔍&nbsp;Zoom and panning support.
+- Cloud identity and auth:
+  - Google login through Cognito
+- AWS cloud backend:
+  - API Gateway + Lambda for API
+  - DynamoDB for metadata
+  - S3 for drawing content/assets
+- Cloud workspace model:
+  - Projects, folders, drawings
+  - Cloud autosave for active drawings
+- Sharing features:
+  - Share links for drawing/project targets
+  - Share management panel (list, copy, expiry update, revoke)
+- Workspace UX upgrades:
+  - Favorites (pin/unpin)
+  - Recent files section
+  - Dockable left workspace sidebar with close/pin controls
+- Product customization:
+  - CloudCanvas branding in app surfaces
+  - Excalidraw+ CTA/promo removals
+  - Toolbar cleanup (removed Text-to-diagram / Wireframe-to-code menu entries)
 
-## Excalidraw.com
+## Repository Structure
 
-The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](https://github.com/excalidraw/excalidraw/tree/master/excalidraw-app) is part of this repository as well, and the app features:
+- `excalidraw-app/` - CloudCanvas web app (UI, auth wiring, workspace)
+- `apps/cloud-api/` - Cloud API (Lambda-target backend)
+- `packages/` - Excalidraw editor and internal packages
+- `infra/terraform/` - AWS infrastructure as code
+- `scripts/` - deployment and project automation scripts
 
-- 📡&nbsp;PWA support (works offline).
-- 🤼&nbsp;Real-time collaboration.
-- 🔒&nbsp;End-to-end encryption.
-- 💾&nbsp;Local-first support (autosaves to the browser).
-- 🔗&nbsp;Shareable links (export to a readonly link you can share with others).
+## Prerequisites
 
-We'll be adding these features as drop-in plugins for the npm package in the future.
+- Node `20.20.0` (recommended for this repo)
+- Yarn `1.22.x`
+- AWS CLI configured (`Personal` profile by default in infra)
+- Terraform `>= 1.3`
 
-## Quick start
+## Local Development
 
-**Note:** following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://docs.excalidraw.com/docs/introduction/development).
-
-Use `npm` or `yarn` to install the package.
+Install dependencies:
 
 ```bash
-npm install react react-dom @excalidraw/excalidraw
-# or
-yarn add react react-dom @excalidraw/excalidraw
+yarn install
 ```
 
-Check out our [documentation](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation) for more details!
+Run app locally:
 
-## Contributing
+```bash
+yarn start
+```
 
-- Missing something or found a bug? [Report here](https://github.com/excalidraw/excalidraw/issues).
-- Want to contribute? Check out our [contribution guide](https://docs.excalidraw.com/docs/introduction/contributing) or let us know on [Discord](https://discord.gg/UexuTaE).
-- Want to help with translations? See the [translation guide](https://docs.excalidraw.com/docs/introduction/contributing#translating).
+Typecheck:
 
-## Integrations
+```bash
+yarn test:typecheck
+```
 
-- [VScode extension](https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor)
-- [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw)
+Cloud API tests:
 
-## Who's integrating Excalidraw
+```bash
+yarn --cwd apps/cloud-api test
+```
 
-[Google Cloud](https://googlecloudcheatsheet.withgoogle.com/architecture) • [Meta](https://meta.com/) • [CodeSandbox](https://codesandbox.io/) • [Obsidian Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin) • [Replit](https://replit.com/) • [Slite](https://slite.com/) • [Notion](https://notion.so/) • [HackerRank](https://www.hackerrank.com/) • and many others
+Workspace e2e:
 
-## Sponsors & support
+```bash
+yarn test:e2e excalidraw-app/e2e/workspace.spec.ts
+```
 
-If you like the project, you can become a sponsor at [Open Collective](https://opencollective.com/excalidraw) or use [Excalidraw+](https://plus.excalidraw.com/).
+## Deployment
 
-## Thank you for supporting Excalidraw
+### First-Time Infra Bootstrap Notes
 
-[<img src="https://opencollective.com/excalidraw/tiers/sponsors/0/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/0/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/1/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/1/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/2/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/2/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/3/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/3/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/4/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/4/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/5/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/5/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/6/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/6/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/7/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/7/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/8/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/8/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/9/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/9/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/10/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/10/website)
+Terraform backend uses:
 
-<a href="https://opencollective.com/excalidraw#category-CONTRIBUTE" target="_blank"><img src="https://opencollective.com/excalidraw/tiers/backers.svg?avatarHeight=32"/></a>
+- S3 bucket: `cloudcanvas-terraform-state-bucket-dev`
+- DynamoDB lock table: `cloudcanvas-terraform-state-lock-dev`
 
-Last but not least, we're thankful to these companies for offering their services for free:
+These must exist before first `terraform init` against this backend.
 
-[![Vercel](./.github/assets/vercel.svg)](https://vercel.com) [![Sentry](./.github/assets/sentry.svg)](https://sentry.io) [![Crowdin](./.github/assets/crowdin.svg)](https://crowdin.com)
+Create and fill:
+
+```bash
+cp infra/terraform/terraform.tfvars.example infra/terraform/terraform.tfvars
+```
+
+Required values include:
+
+- `account_id`
+- `root_domain_name`
+- `google_oauth_client_id`
+- `google_oauth_client_secret`
+- `frontend_callback_urls`
+- `frontend_logout_urls`
+- `cors_allowed_origins`
+
+### Standard Deploy
+
+One command deploy (build lambda, terraform apply, sync `.env.production`, build app, upload to S3, CloudFront invalidate):
+
+```bash
+yarn deploy
+```
+
+Equivalent script:
+
+```bash
+bash scripts/deploy.sh
+```
+
+## Easy Remote Update Workflow (Commit + Push + Optional Deploy)
+
+CloudCanvas includes a helper to quickly publish new changes:
+
+```bash
+yarn cloudcanvas:update -m "feat: your change"
+```
+
+With deploy after push:
+
+```bash
+yarn cloudcanvas:update -m "feat: your change" --deploy
+```
+
+Useful options:
+
+- `--skip-typecheck` to skip typecheck in emergency hotfix flows
+- `--skip-commit` to only push existing commits
+- `-b <branch>` to push a specific branch
+
+Script path:
+
+- `scripts/cloudcanvas-update.sh`
+
+## Keeping Up With Upstream Excalidraw
+
+Typical sync flow:
+
+```bash
+git fetch upstream
+git checkout main
+git rebase upstream/master
+# or upstream/main, depending on upstream default branch
+git push origin main
+```
+
+Then rebase feature branches onto updated `main`.
+
+## License
+
+This repository is distributed under the upstream MIT license terms.
+See `LICENSE`.
